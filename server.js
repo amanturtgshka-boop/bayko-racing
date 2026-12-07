@@ -1,14 +1,88 @@
-// BAYKO RACING — сервер: раздаёт клиент и ведёт комнаты по WebSocket.
+// BAYKO RACING — сервер: раздаёт клиент, ведёт комнаты по WebSocket и отвечает на /start в Telegram.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
+
 const PORT = process.env.PORT || 3000;
+const BOT_TOKEN = process.env.BOT_TOKEN;
+const APP_URL = 'https://bayko-racing.enzonic.dev';
 const TRACKS = ['city', 'park', 'neon'];
+
+function tgRequest(method, payload) {
+  return new Promise((resolve) => {
+    if (!BOT_TOKEN) return resolve(null);
+    const data = JSON.stringify(payload);
+    const req = http.request ? null : null;
+    const https = require('https');
+    const options = {
+      hostname: 'api.telegram.org',
+      path: `/bot${BOT_TOKEN}/${method}`,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(data)
+      }
+    };
+    const r = https.request(options, (res) => {
+      let body = '';
+      res.on('data', (chunk) => body += chunk);
+      res.on('end', () => resolve(body));
+    });
+    r.on('error', () => resolve(null));
+    r.write(data);
+    r.end();
+  });
+}
+
+async function handleTelegramUpdate(update) {
+  const msg = update?.message;
+  if (!msg || !msg.text) return;
+
+  const chatId = msg.chat.id;
+  const text = msg.text.trim();
+
+  if (text === '/start' || text.startsWith('/start ')) {
+    const firstName = msg.from?.first_name ? `, ${msg.from.first_name}` : '';
+    await tgRequest('sendMessage', {
+      chat_id: chatId,
+      text: `Привет${firstName}! Добро пожаловать в BAYKO RACING 🏎️\n\nЗаходи в лобби, зови друзей по коду комнаты и гоняй на трассах City, Park и Neon.`,
+      reply_markup: {
+        inline_keyboard: [
+          [
+            {
+              text: '🚀 Открыть BAYKO RACING',
+              web_app: { url: APP_URL }
+            }
+          ]
+        ]
+      }
+    });
+  }
+}
 
 const srv = http.createServer((q, r) => {
   if (q.url === '/health') return r.end('ok');
+
+  if (q.method === 'POST' && q.url === '/webhook') {
+    let raw = '';
+    q.on('data', (chunk) => {
+      raw += chunk;
+      if (raw.length > 1e6) q.destroy();
+    });
+    q.on('end', async () => {
+      try {
+        const update = JSON.parse(raw);
+        await handleTelegramUpdate(update);
+      } catch {}
+      r.writeHead(200, { 'Content-Type': 'application/json' });
+      r.end('{"ok":true}');
+    });
+    return;
+  }
+
   r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   r.end(fs.readFileSync(path.join(__dirname, 'public', 'index.html')));
 });
+
 const wss = new WebSocketServer({ server: srv });
 const rooms = new Map();
 let nid = 1;
@@ -127,3 +201,4 @@ wss.on('connection', ws => {
 });
 setInterval(() => wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; w.ping(); }), 20000);
 srv.listen(PORT, () => console.log('BAYKO RACING: http://localhost:' + PORT));
+    
