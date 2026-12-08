@@ -22,7 +22,7 @@ process.on('uncaughtException', e => console.error('uncaught', e));
 const rec = (uid, name) => { const r = db[uid] || (db[uid] = { name: name || 'Racer', wins: 0, races: 0, finishes: 0, best: {} }); if (name) r.name = name; return r; };
 const top = () => Object.entries(db).filter(([, r]) => r.races > 0)
   .map(([id, r]) => ({ id, name: r.name, wins: r.wins, races: r.races, finishes: r.finishes }))
-  .sort((a, b) => b.wins - a.wins || b.finishes - a.finishes || a.races - a.races).slice(0, 20);
+  .sort((a, b) => b.wins - a.wins || b.finishes - a.finishes || a.races - b.races).slice(0, 20);
 
 // проверка подписи Telegram initData
 function auth(initData) {
@@ -170,5 +170,47 @@ wss.on('connection', ws => {
         if (!ws.uid) { ws.uid = 'g' + ws.id; ws.nm = nm; }
         if (r) leave(ws);
         let R;
-        if (m.t === 'create
-            
+        if (m.t === 'create') {
+          R = { code: newCode(), host: ws.id, track: TRACKS.includes(m.track) ? m.track : 'city', state: 'lobby', players: new Map() };
+          rooms.set(R.code, R);
+        } else {
+          R = rooms.get(String(m.code || '').toUpperCase().trim());
+          if (!R) return send(ws, { t: 'err', m: 'Комната не найдена. Проверьте код.' });
+          if (R.state !== 'lobby') return send(ws, { t: 'err', m: 'В этой комнате уже идёт гонка.' });
+          if (R.players.size >= 4) return send(ws, { t: 'err', m: 'Комната заполнена (4/4).' });
+        }
+        ws.room = R;
+        R.players.set(ws.id, { id: ws.id, uid: ws.uid, ws, name: nm, ready: false, fin: null, d: 0 });
+        send(ws, { t: 'me', id: ws.id });
+        push(R); break;
+      }
+      case 'ready':
+        if (r && r.state === 'lobby') {
+          r.players.get(ws.id).ready = !!m.v; push(r);
+          if (r.players.size === 4 && [...r.players.values()].every(p => p.ready)) count(r);
+        } break;
+      case 'track':
+        if (r && r.host === ws.id && r.state === 'lobby' && TRACKS.includes(m.track)) { r.track = m.track; push(r); }
+        break;
+      case 'start':
+        if (r && r.host === ws.id && r.state === 'lobby') {
+          if (r.players.size >= 2 && [...r.players.values()].every(p => p.ready || p.id === r.host)) count(r);
+          else send(ws, { t: 'err', m: 'Нужно минимум 2 игрока, и все (кроме вас) должны нажать READY.' });
+        } break;
+      case 's':
+        if (r && (r.state === 'race' || r.state === 'count')) {
+          if (r.state === 'race') r.players.get(ws.id).d = +m.d || 0;
+          all(r, { t: 's', id: ws.id, d: +m.d || 0, x: +m.x || 0, v: +m.v || 0 }, ws);
+        } break;
+      case 'fin':
+        if (r && r.state === 'race') {
+          const p = r.players.get(ws.id);
+          if (p.fin == null) { p.fin = Date.now() - r.t0; all(r, { t: 'fin', id: ws.id }); checkEnd(r); }
+        } break;
+      case 'leave': leave(ws); break;
+    }
+  });
+  ws.on('close', () => leave(ws));
+});
+setInterval(() => wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; w.ping(); }), 20000);
+srv.listen(PORT, () => { console.log('BAYKO RACING: порт ' + PORT); setup(); });
