@@ -93,11 +93,48 @@ input{width:100%;padding:12px;border-radius:12px;border:1px solid #fff4;backgrou
 const $=id=>document.getElementById(id),tg=window.Telegram&&Telegram.WebApp;
 if(tg){tg.ready();tg.expand();try{tg.disableVerticalSwipes()}catch(e){}}
 const TG_APP='bayko_frist_app_bot/app'; // ссылка-приглашение: https://t.me/<бот>/<короткое имя приложения>?startapp=КОД
-let P={};try{P=JSON.parse(localStorage.bk||'{}')}catch(e){}
+let P={};
+try{const raw=localStorage.getItem('bk');
+ if(raw){try{P=JSON.parse(raw)}catch(e){                       // битый JSON: сырой текст сохраняем отдельно и восстанавливаемся
+  try{localStorage.setItem('bk_corrupt',raw)}catch(x){}
+  try{P=JSON.parse(localStorage.getItem('bk_bak')||'{}')}catch(x){P={}}
+  if(!P||typeof P!=='object')P={};
+  const m=n=>{const r=raw.match(new RegExp('"'+n+'":(\\d+)'));return r?+r[1]:0};
+  if(!P.stars&&m('stars'))P.stars=m('stars');if(!P.w&&m('w'))P.w=m('w');if(!P.r&&m('r'))P.r=m('r')}}}catch(e){}
+if(!P||typeof P!=='object'||Array.isArray(P))P={};
+function save(){try{const prev=localStorage.getItem('bk');if(prev){try{JSON.parse(prev);localStorage.setItem('bk_bak',prev)}catch(e){}}localStorage.setItem('bk',JSON.stringify(P))}catch(e){}}
+function migrate(){try{if((P.mig|0)>=2)return;                    // один раз подтягиваем данные из старых ключей (bk_*, bayko*, profile, stats, top…) без потерь
+ const g=(...a)=>{for(const x of a)if(x!=null&&!isNaN(+x))return Math.max(0,+x);return 0};
+ const L=P.L=Object.assign({wins:0,races:0,finishes:0,best:{}},P.L&&typeof P.L==='object'?P.L:{});if(!L.best||typeof L.best!=='object')L.best={};
+ const keys=[];for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+ const src=[P];keys.filter(k=>k&&k!=='bk'&&k!=='bk_top'&&k!=='bk_corrupt'&&/bayko|^bk|racing|profile|stats|leader|top/i.test(k)).forEach(k=>{try{const o=JSON.parse(localStorage.getItem(k));if(o&&typeof o==='object'&&!Array.isArray(o))src.push(o)}catch(e){}});
+ let fs=0,fup=null,fown=null;const hist=Array.isArray(P.hist)?P.hist.slice():[];
+ src.forEach(o=>{L.wins=Math.max(L.wins,g(o.wins,o.w));L.races=Math.max(L.races,g(o.races,o.r,o.games));L.finishes=Math.max(L.finishes,g(o.finishes,o.f));
+  if(o.best&&typeof o.best==='object')for(const t in o.best){const b=+o.best[t];if(b>0&&(!L.best[t]||b<L.best[t]))L.best[t]=b}
+  if(o!==P){fs=Math.max(fs,g(o.stars));if(!P.gid&&typeof o.gid==='string')P.gid=o.gid;if(!P.name&&typeof o.name==='string')P.name=o.name;
+   if(o.up&&typeof o.up==='object')fup=Object.assign(fup||{},o.up);if(Array.isArray(o.own))fown=o.own;
+   if(Array.isArray(o.hist))o.hist.forEach(h=>{if(h&&h.t&&!hist.some(x=>x.t===h.t))hist.push(h)})}});
+ if(P.stars==null)P.stars=fs;if(!P.up&&fup)P.up=fup;if(!P.own&&fown)P.own=fown;
+ P.hist=hist.sort((a,b)=>a.t-b.t).slice(-50);P.mig=2}catch(e){console.error(e)}}
+migrate();
+function localST(){const L=P.L||{};return{wins:L.wins|0,races:L.races|0,finishes:L.finishes|0,best:Object.assign({},L.best)}}
+function cachedTop(){try{const a=JSON.parse(localStorage.getItem('bk_top')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function setTop(l){if(Array.isArray(l)&&l.length){TOP=l;try{localStorage.setItem('bk_top',JSON.stringify(l))}catch(e){}}}   // пустой ответ сервера не затирает сохранённый топ
+function mergeStats(s){s=s||{};const L=P.L=Object.assign({wins:0,races:0,finishes:0,best:{}},P.L);if(!L.best||typeof L.best!=='object')L.best={};
+ ['wins','races','finishes'].forEach(k=>L[k]=Math.max(L[k]|0,s[k]|0));
+ for(const t in (s.best||{})){const b=+s.best[t];if(b>0&&(!L.best[t]||b<L.best[t]))L.best[t]=b}
+ save();return Object.assign(localST(),{id:s.id||ST.id})}                                   // показываем максимум из сервера и локальной копии
+function recordLocal(list,idx,fn){const L=P.L=Object.assign({wins:0,races:0,finishes:0,best:{}},P.L);if(!L.best||typeof L.best!=='object')L.best={};
+ const mr=list[idx>=0?idx:0]||{},t=mr.time;
+ if(!solo||(fn&&t>5000)){L.races=(L.races|0)+1;if(fn){L.finishes=(L.finishes|0)+1;if(!solo&&list.length>1&&idx===0)L.wins=(L.wins|0)+1;if(t>5000&&(!L.best[curK]||t<L.best[curK]))L.best[curK]=Math.round(t)}}
+ P.hist=(Array.isArray(P.hist)?P.hist:[]).concat([{t:Date.now(),k:curK,s:solo?1:0,p:solo?0:idx+1,n:solo?1:list.length,ms:fn?Math.round(t):null,e:earn}]).slice(-50);
+ ST=Object.assign(ST,localST());save()}
+function histHtml(){const TN={city:'CITY',park:'PARK',neon:'NEON'},h=Array.isArray(P.hist)?P.hist.slice(-8).reverse():[];if(!h.length)return'';
+ return '<div class="lb">ИСТОРИЯ ЗАЕЗДОВ</div>'+h.map(r=>{const d=new Date(r.t);return `<div class="c pr"><span>${d.getDate()}.${d.getMonth()+1} · ${TN[r.k]||esc(r.k)} · ${r.s?'соло':r.p+'/'+r.n}</span><b>${r.ms?fmt(r.ms):'DNF'} · +${r.e|0}⭐</b></div>`}).join('')}
 const tu=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 P.name=P.name||(tu&&tu.first_name)||'Racer'+(100+Math.random()*900|0);if(P.snd==null)P.snd=1;if(P.auto==null)P.auto=0;
 const gid=P.gid||(P.gid=Math.random().toString(36).slice(2,12));
-const save=()=>{try{localStorage.bk=JSON.stringify(P)}catch(e){}};save();
+save();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=t/60000|0,s=(t%60000)/1000;return m+':'+(s<10?'0':'')+s.toFixed(2)};
 const num=(x,d)=>Number.isFinite(x)?x:d,hh=k=>((Math.imul(k|0,2654435761)>>>0)%100000)/100000;
@@ -106,7 +143,7 @@ const TR={
  city:{sky:['#4a2f9c','#ff9a6b'],g:['#3a3f5c','#343852'],r:['#4a4e63','#444860'],rb:['#ffffff','#ee3333'],fog:'#a3589a',th:0,c:[[12,0],[8,.006],[6,0],[10,-.009],[12,0],[8,.011],[8,-.011],[10,0],[10,.008],[6,0]]},
  park:{sky:['#6cc4ff','#e8fbff'],g:['#3fae3f','#379a37'],r:['#6b6b6b','#626262'],rb:['#ffffff','#dd2222'],fog:'#d6f3ff',th:1,c:[[10,0],[10,-.007],[8,.01],[6,0],[12,.006],[10,-.012],[8,0],[8,.009],[8,.009],[10,0]]},
  neon:{sky:['#05001a','#4a0a8a'],g:['#120830','#190b40'],r:['#14142e','#1a1a3c'],rb:['#00ffff','#ff00ff'],fog:'#2a0a5a',th:2,c:[[8,0],[8,.01],[8,.01],[6,0],[10,-.012],[8,0],[6,.012],[6,-.012],[8,0],[10,-.008]]}};
-let scr='menu',ws,Q=[],me=0,room=null,trk='city',curK='city',solo=false,rtm,rt=0,ST={wins:0,races:0,finishes:0,best:{}},TOP=[];
+let scr='menu',ws,Q=[],me=0,room=null,trk='city',curK='city',solo=false,rtm,rt=0,ST=localST(),TOP=cachedTop();
 let T,S=[],N=1,mp=[],pos=0,v=0,px=0,vx=0,yaw=0,steer=0,done=false,racing=false,t0=0,rivals={},last=0,bgx=0,rank=1,fr=0,lastTx=0,raf,iv,PC=COL[0];
 const K={},cv=$('cv'),RX=cv.getContext('2d'),M=$('mm').getContext('2d');let X=RX;
 
@@ -133,8 +170,8 @@ function openWS(){
 function conn(cb){if(ws&&ws.readyState===1)return cb();Q.push(cb);toast('Подключаемся к серверу…');if(!ws||ws.readyState>1){clearTimeout(rtm);openWS()}}
 function msg(m){switch(m.t){
  case 'me':me=m.id;break;
- case 'stats':ST=m.s||ST;TOP=m.top||[];drawProf();drawTop();break;
- case 'top':TOP=m.top||[];drawTop();break;
+ case 'stats':ST=mergeStats(m.s);setTop(m.top);drawProf();drawTop();break;
+ case 'top':setTop(m.top);drawTop();break;
  case 'err':toast(m.m);break;
  case 'room':room=m;
   if(scr==='menu'||scr==='lobby'){show('lobby');drawLobby()}
@@ -158,13 +195,17 @@ function drawLobby(){if(!room)return;$('rc').textContent=room.code;$('cnt').text
  document.querySelectorAll('#lt .t').forEach(e=>e.classList.toggle('sel',e.dataset.k===room.track));
  $('lt').style.opacity=host?1:.6;$('st').style.display=host?'':'none';
  const mine=room.players.find(p=>p.id===me);$('rd').textContent=mine&&mine.ready?'НЕ ГОТОВ':'READY'}
-function drawTop(){$('tl').innerHTML=TOP.length?TOP.map((r,i)=>`<div class="c pr${r.id===ST.id?' me':''}"><span>${i+1}. ${esc(r.name)}</span><b>🏆${r.wins} · ✅${r.finishes} · 🏁${r.races}</b></div>`).join(''):'<div class="c dim">Пока никто не финишировал</div>'}
+function drawTop(){const me_=ST.id||'me',rows=TOP.map(r=>Object.assign({},r));let mine=rows.find(r=>r.id===ST.id);
+ if(!mine&&(ST.races|0)>0){mine={id:me_,name:P.name};rows.push(mine)}
+ if(mine){mine.wins=Math.max(mine.wins|0,ST.wins|0);mine.races=Math.max(mine.races|0,ST.races|0);mine.finishes=Math.max(mine.finishes|0,ST.finishes|0)}
+ rows.sort((a,b)=>(b.wins|0)-(a.wins|0)||(b.finishes|0)-(a.finishes|0)||(a.races|0)-(b.races|0));
+ $('tl').innerHTML=rows.length?rows.slice(0,20).map((r,i)=>`<div class="c pr${r.id===me_?' me':''}"><span>${i+1}. ${esc(r.name)}</span><b>🏆${r.wins|0} · ✅${r.finishes|0} · 🏁${r.races|0}</b></div>`).join(''):'<div class="c dim">Пока никто не финишировал</div>'}
 function drawProf(){const u=tu||{},ini=(P.name||'?').slice(0,2).toUpperCase();
  $('av').innerHTML='<span>'+esc(ini)+'</span>'+(u.photo_url?`<img src="${esc(u.photo_url)}" onerror="this.remove()">`:'');
  $('pn').textContent=P.name;$('pu').textContent=u.username?'@'+u.username:'@username не указан';
- $('pid').textContent='Telegram ID: '+(u.id||'вне Telegram (гость)');$('nm').value=P.name;
+ $('pid').textContent='Telegram ID: '+(u.id||'вне Telegram (гость)')+' · гость-ID: g'+gid;$('nm').value=P.name;
  const b=ST.best||{},cd=(a,l)=>`<div class="c pr"><span>${l}</span><b>${a}</b></div>`;
- $('pst').innerHTML=cd(ST.wins||0,'🏆 Победы')+cd(ST.races||0,'🏁 Гонки')+cd(ST.finishes||0,'✅ Финиши')+cd(ST.races?Math.round((ST.wins||0)/ST.races*100)+'%':'—','📈 Доля побед')+[['city','BAYKO CITY'],['park','GREEN PARK'],['neon','NEON TRACK']].map(([k,n])=>cd(b[k]?fmt(b[k]):'—','⏱ '+n)).join('')}
+ $('pst').innerHTML=cd(ST.wins||0,'🏆 Победы')+cd(ST.races||0,'🏁 Гонки')+cd(ST.finishes||0,'✅ Финиши')+cd(ST.races?Math.round((ST.wins||0)/ST.races*100)+'%':'—','📈 Доля побед')+[['city','BAYKO CITY'],['park','GREEN PARK'],['neon','NEON TRACK']].map(([k,n])=>cd(b[k]?fmt(b[k]):'—','⏱ '+n)).join('')+histHtml()}
 const link=()=>TG_APP?`https://t.me/${TG_APP}?startapp=${room.code}`:`${location.origin}/?room=${room.code}`;
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{show(b.dataset.s);if(b.dataset.s==='top')tx({t:'top'});if(b.dataset.s==='prof')drawProf()});
 document.querySelectorAll('#mt .t').forEach(b=>b.onclick=()=>{trk=b.dataset.k;drawMenu()});
@@ -187,7 +228,7 @@ $('again').onclick=()=>{if(room){show('lobby');drawLobby()}else startRace(trk,tr
 // ---------- Stars, гараж, звёзды на трассе ----------
 const COLS=[['#ff3df2',0],['#35e0ff',25],['#ffe135',30],['#6dff6d',30],['#ff7a1a',35],['#ffffff',40]];
 const UPG={tire:['Колёса / шины','сцепление и устойчивость в поворотах, +3 км/ч за уровень',[60,130]],susp:['Подвеска / выхлоп','быстрее разгон и отклик руля',[80,160]],eng:['Двигатель / турбо','+15 км/ч к максимальной скорости за уровень',[100,200,350]]};
-P.stars=P.stars|0;P.up=Object.assign({tire:0,susp:0,eng:0},P.up);P.own=P.own||[0];P.col=P.col|0;
+P.stars=Math.max(0,P.stars|0);P.up=Object.assign({tire:0,susp:0,eng:0},P.up&&typeof P.up==='object'?P.up:{});[['tire',2],['susp',2],['eng',3]].forEach(([k,mx])=>P.up[k]=Math.min(mx,Math.max(0,P.up[k]|0)));P.own=Array.isArray(P.own)?P.own.filter(i=>i>=0&&i<6):[0];if(!P.own.includes(0))P.own.push(0);P.col=P.own.includes(P.col|0)?P.col|0:0;
 const topKmh=()=>Math.round(135+15*P.up.eng+3*P.up.tire);   // сток = ровно 135 км/ч
 function stats(){const u=P.up;MAXV=(135+15*u.eng+3*u.tire)/4.5;ACC=1+.12*u.susp;GRIP=1+.18*u.tire;RESP=1+.1*u.susp}
 const DS={eng:'+15 км/ч за уровень',tire:'сцепление, +3 км/ч',susp:'разгон и отклик'};
@@ -274,7 +315,7 @@ function go(){racing=true;t0=performance.now();cdShow('GO!');setTimeout(()=>cdSh
 function stop(){clearInterval(iv);cancelAnimationFrame(raf);racing=false;engOff();K.l=K.r=K.gas=K.brake=0}
 function endRace(list){stop();if(solo&&list[0])tx({t:'solo',track:curK,time:list[0].time});
  const idx=list.findIndex(p=>p.id===me),mr=list[idx>=0?idx:0],fn=solo||(mr&&mr.time!=null);
- earn=(fn?10:0)+(!solo&&list.length>1&&fn?([20,10,5,0][idx]||0):0)+gotN;P.stars=(P.stars|0)+earn;save();drawMenu();show('res');
+ earn=(fn?10:0)+(!solo&&list.length>1&&fn?([20,10,5,0][idx]||0):0)+gotN;P.stars=(P.stars|0)+earn;recordLocal(list,idx,fn);save();drawMenu();drawProf();drawTop();show('res');
  $('rt').textContent=solo?'ЗАЕЗД ЗАВЕРШЁН':'РЕЗУЛЬТАТЫ';
  $('rl').innerHTML=list.map((p,i)=>`<div class="c pr"><span>${['🥇','🥈','🥉','4️⃣'][i]||''} ${esc(p.name)}${p.id===me?' (вы)':''}</span><b>${p.time==null?'DNF':fmt(p.time)}</b></div>`).join('')+`<div class="c pr me"><span>⭐ Заезд + бонус + собрано (${gotN})</span><b>+${earn} · баланс ${P.stars}</b></div>`}
 function frame(ts){raf=requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(ts-last)/1000))||0;last=ts;
