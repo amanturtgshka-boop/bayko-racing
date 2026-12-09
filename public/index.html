@@ -39,34 +39,50 @@ input{width:100%;padding:12px;border-radius:12px;border:1px solid #fff4;backgrou
 .gb2 .b{padding:8px 4px;font-size:13px}.gb2 small{font-size:10px;opacity:.6}.pp{letter-spacing:3px;color:#35e0ff;font-size:13px}
 .sw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .swb{aspect-ratio:1;border-radius:50%;border:2px solid #ffffff44;color:#000;font:800 9px system-ui;padding:0}.swb.sel{border-color:#fff;box-shadow:0 0 10px #fff}
+#nav button{font-size:11px;padding:6px 0 8px;line-height:1.2}.ni{font-size:19px;line-height:1.1}
+.b{border-radius:14px}.c{border-color:#7b3dff44;background:linear-gradient(135deg,#ffffff10,#ffffff06)}.lb{color:#b9a8ff}
+#gc,#g3{position:absolute;left:0;top:0;width:100%;height:100%}#g3{display:none}#garage.u3 #g3{display:block}#garage.u3 #gc{display:none}
+#garage.gm-tune #gc,#garage.gm-tune #g3,#garage.gm-cars #gc,#garage.gm-cars #g3{width:50%}
+#gb{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2}
+#gh{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 14px);font:800 14px system-ui;background:#0b0620cc;border:1px solid #7b3dff66;border-radius:12px;padding:6px 10px;z-index:2}
+#gn{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 58px);text-align:center;text-shadow:0 2px 8px #000;pointer-events:none;font-size:18px}
+#garage.gm-tune #gn,#garage.gm-cars #gn{right:50%}
+#gv{display:none;position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);gap:10px;padding:0 16px;z-index:2}#garage.gm-show #gv{display:flex}#gv .b{flex:1;max-width:none}
+#gp{display:none;position:absolute;left:auto;right:0;width:50%;top:calc(env(safe-area-inset-top,0px) + 58px);bottom:calc(env(safe-area-inset-bottom,0px) + 70px);padding:0 10px 0 4px;overflow-y:auto;background:none}
+#garage.gm-tune #gp,#garage.gm-cars #gp{display:block}
+select{width:100%;padding:10px;border-radius:12px;background:#0006;color:#fff;border:1px solid #fff4;font:700 15px system-ui}
 </style></head><body>
 
 <div id="menu" class="s on">
  <h1>BAYKO RACING</h1><div id="cs" class="cs">● подключение…</div>
  <div class="c pr"><span>⭐ Stars</span><b id="stv">0</b></div>
- <div class="lb">ТРАССА</div>
- <div class="r" id="mt"><button class="b g t" data-k="city">BAYKO CITY</button><button class="b g t" data-k="park">GREEN PARK</button><button class="b g t" data-k="neon">NEON TRACK</button></div>
- <div class="lb">РЕЖИМ</div>
- <button class="b" id="play">Соло-заезд</button>
- <div class="r"><button class="b n" id="cr">CREATE ROOM</button><button class="b g" id="jt">JOIN ROOM</button></div>
+ <div class="lb">🛣 ТРАССА</div>
+ <div class="r" id="mt"><button class="b g t" data-k="city">🏙 BAYKO CITY</button><button class="b g t" data-k="park">🌳 GREEN PARK</button><button class="b g t" data-k="neon">🌃 NEON TRACK</button></div>
+ <div class="lb">🎮 РЕЖИМ</div>
+ <button class="b" id="play">🏁 Соло-заезд</button>
+ <div class="r"><button class="b n" id="cr">➕ CREATE ROOM</button><button class="b g" id="jt">🔑 JOIN ROOM</button></div>
  <div class="r" id="jr" style="display:none"><input id="code" maxlength="4" placeholder="КОД"><button class="b" id="jg">GO</button></div>
- <div class="lb">НАСТРОЙКИ</div>
+ <div class="lb">⚙️ НАСТРОЙКИ</div>
  <div class="r"><button class="b g" id="sn"></button><button class="b g" id="au"></button></div>
 </div>
 <div id="top" class="s"><h1>ТОП ИГРОКОВ</h1><div id="tl" class="lst"></div></div>
 <div id="prof" class="s"><div id="av"></div><div id="pn" style="font:800 22px system-ui"></div><div id="pu" class="dim"></div><div id="pid" class="dim"></div>
- <input id="nm" maxlength="12" placeholder="Никнейм" style="max-width:340px"><div id="pst" class="lst"></div></div>
-<nav id="nav"><button data-s="menu" class="on2">Главная</button><button data-s="top">Топ</button><button data-s="prof">Профиль</button><button data-s="garage">🔧 Гараж<br><small>⭐ <span id="nbal">0</span></small></button></nav>
+ <input id="nm" maxlength="12" placeholder="Никнейм" style="max-width:340px"><div id="pst" class="lst"></div><button class="b g" id="adb">🔒 Админ-панель (по PIN)</button></div>
+<nav id="nav"><button data-s="menu" class="on2"><span class="ni">🏠</span><br>Главная</button><button data-s="top"><span class="ni">🏆</span><br>Топ</button><button data-s="prof"><span class="ni">👤</span><br>Профиль</button><button data-s="garage"><span class="ni">🔧</span><br>Гараж ⭐<span id="nbal">0</span></button></nav>
 
-<div id="garage" class="s"><canvas id="gc"></canvas>
- <div id="gp"><button class="b g bk" id="gb">← Назад</button>
-  <div class="gs"><span>⭐ <b id="gst">0</b></span><span>🏁 <b id="gsp"></b></span></div><div id="gl"></div></div></div>
+<div id="garage" class="s"><canvas id="gc"></canvas><canvas id="g3"></canvas>
+ <button class="b g bk" id="gb">← Назад</button><div id="gh">⭐ <b id="gst">0</b> · 🏁 <b id="gsp"></b></div><div id="gn"></div>
+ <div id="gv"><button class="b" id="gtune">🔧 Тюнинг</button><button class="b n" id="gcars">🚗 Машины</button></div>
+ <div id="gp"><div id="gl"></div></div></div>
+<div id="admin" class="s"><h1>🔒 АДМИН</h1>
+ <div id="adg" class="lst"><input id="adpin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN-код"><button class="b" id="adgo">Войти</button><small class="dim">Код лежит в клиентском коде: это защита от случайных нажатий, а не от взлома.</small></div>
+ <div id="adbox" class="lst" style="display:none"></div><button class="b g" id="adback">← В профиль</button></div>
 
 <div id="lobby" class="s">
  <small>КОД КОМНАТЫ (<span id="cnt">1</span>/4)</small>
  <div id="rc" style="font:900 48px system-ui;letter-spacing:8px"></div>
  <div class="r"><button class="b g" id="sh">📨 Отправить</button><button class="b g" id="cp">📋 Копировать</button></div>
- <div class="r" id="lt"><button class="b g t" data-k="city">BAYKO CITY</button><button class="b g t" data-k="park">GREEN PARK</button><button class="b g t" data-k="neon">NEON TRACK</button></div>
+ <div class="r" id="lt"><button class="b g t" data-k="city">🏙 BAYKO CITY</button><button class="b g t" data-k="park">🌳 GREEN PARK</button><button class="b g t" data-k="neon">🌃 NEON TRACK</button></div>
  <div id="pl"></div>
  <button class="b n" id="rd">READY</button><button class="b" id="st">START (только хост)</button><button class="b g" id="lv">ВЫЙТИ</button>
 </div>
@@ -148,7 +164,7 @@ let T,S=[],N=1,mp=[],pos=0,v=0,px=0,vx=0,yaw=0,steer=0,done=false,racing=false,t
 const K={},cv=$('cv'),RX=cv.getContext('2d'),M=$('mm').getContext('2d');let X=RX;
 
 function show(id){scr=id;if(id!=='race')K.l=K.r=K.gas=K.brake=0;document.querySelectorAll('.s').forEach(e=>e.classList.toggle('on',e.id===id));
- document.body.classList.toggle('nonav',!['menu','top','prof','garage'].includes(id));if(id==='garage'){drawGarage();gResize();if(!graf)graf=requestAnimationFrame(gFrame)}
+ document.body.classList.toggle('nonav',!['menu','top','prof','garage'].includes(id));if(id==='garage')garageOn();else garageOff();
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on2',b.dataset.s===id))}
 let tt;function toast(s){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,2600)}
 const cdShow=x=>$('cd').textContent=x,nameOf=id=>{const p=room&&room.players.find(p=>p.id===id);return p?p.name:'Игрок'};
@@ -188,7 +204,7 @@ function msg(m){switch(m.t){
 function leaveRoom(){tx({t:'leave'});room=null;stop();show('menu');drawMenu()}
 
 // ---------- меню, лобби, профиль, топ ----------
-function drawMenu(){$('stv').textContent=P.stars|0;$('nbal').textContent=P.stars|0;$('sn').textContent='ЗВУК: '+(P.snd?'ВКЛ':'ВЫКЛ');$('au').textContent='АВТО-ГАЗ: '+(P.auto?'ВКЛ':'ВЫКЛ');
+function drawMenu(){$('stv').textContent=P.stars|0;$('nbal').textContent=P.stars|0;$('sn').textContent=(P.snd?'🔊':'🔇')+' ЗВУК: '+(P.snd?'ВКЛ':'ВЫКЛ');$('au').textContent='⚡ АВТО-ГАЗ: '+(P.auto?'ВКЛ':'ВЫКЛ');
  document.querySelectorAll('#mt .t').forEach(e=>e.classList.toggle('sel',e.dataset.k===trk))}
 function drawLobby(){if(!room)return;$('rc').textContent=room.code;$('cnt').textContent=room.players.length;const host=room.host===me;
  $('pl').innerHTML=[0,1,2,3].map(i=>{const p=room.players[i];return p?`<div class="c pr"><span><span style="color:${COL[i]}">●</span> ${esc(p.name)}${p.id===room.host?' 👑':''}${p.id===me?' (вы)':''}</span><b>${p.ready?'✅ READY':'⏳'}</b></div>`:`<div class="c pr dim">Ожидание игрока…</div>`}).join('');
@@ -229,33 +245,123 @@ $('again').onclick=()=>{if(room){show('lobby');drawLobby()}else startRace(trk,tr
 const COLS=[['#ff3df2',0],['#35e0ff',25],['#ffe135',30],['#6dff6d',30],['#ff7a1a',35],['#ffffff',40]];
 const UPG={tire:['Колёса / шины','сцепление и устойчивость в поворотах, +3 км/ч за уровень',[60,130]],susp:['Подвеска / выхлоп','быстрее разгон и отклик руля',[80,160]],eng:['Двигатель / турбо','+15 км/ч к максимальной скорости за уровень',[100,200,350]]};
 P.stars=Math.max(0,P.stars|0);P.up=Object.assign({tire:0,susp:0,eng:0},P.up&&typeof P.up==='object'?P.up:{});[['tire',2],['susp',2],['eng',3]].forEach(([k,mx])=>P.up[k]=Math.min(mx,Math.max(0,P.up[k]|0)));P.own=Array.isArray(P.own)?P.own.filter(i=>i>=0&&i<6):[0];if(!P.own.includes(0))P.own.push(0);P.col=P.own.includes(P.col|0)?P.col|0:0;
-const topKmh=()=>Math.round(135+15*P.up.eng+3*P.up.tire);   // сток = ровно 135 км/ч
-function stats(){const u=P.up;MAXV=(135+15*u.eng+3*u.tire)/4.5;ACC=1+.12*u.susp;GRIP=1+.18*u.tire;RESP=1+.1*u.susp}
-const DS={eng:'+15 км/ч за уровень',tire:'сцепление, +3 км/ч',susp:'разгон и отклик'};
-function drawGarage(){$('gst').textContent=P.stars;$('gsp').textContent=topKmh()+' км/ч';
- let h='<div class="gb2"><div class="lb">ЦВЕТ</div><div class="sw">'+COLS.map(([c,pr],i)=>`<button class="swb${P.col===i?' sel':''}" data-a="col" data-i="${i}" style="background:${c}">${P.own.includes(i)?'':pr}</button>`).join('')+'</div></div>';
- for(const k of['eng','tire','susp']){const [n,,pr]=UPG[k],l=P.up[k];h+=`<div class="gb2"><div class="lb" style="margin:0">${n.split(' / ')[0].toUpperCase()}</div><div class="pp">${'●'.repeat(l)+'○'.repeat(pr.length-l)}</div><small>${DS[k]}</small>${l<pr.length?`<button class="b t" data-a="${k}">${pr[l]} ⭐</button>`:'<b>MAX</b>'}</div>`}
+const topKmh=()=>Math.round((CARS[P.car]||CARS[0]).kmh+15*P.up.eng+3*P.up.tire);   // сток = ровно 135 км/ч
+function stats(){const u=P.up,c=CARS[P.car]||CARS[0];MAXV=(c.kmh+15*u.eng+3*u.tire)/4.5;ACC=c.acc*(1+.12*u.susp);GRIP=c.grip*(1+.18*u.tire);RESP=1+.1*u.susp}
+P.cars=Array.isArray(P.cars)?P.cars.filter(i=>i>=0&&i<3):[0];if(!P.cars.includes(0))P.cars.push(0);P.car=P.cars.includes(P.car|0)?P.car|0:0;P.cu=P.cu&&typeof P.cu==='object'?P.cu:{};
+const CARS=[{n:'Хэтчбек BK-1',p:0,kmh:135,acc:1,grip:1,col:0,d:'Компактный городской хэтчбек'},
+ {n:'Седан BK-S',p:200,kmh:145,acc:1.06,grip:1.08,col:1,d:'Спорт-седан: быстрее и устойчивее'},
+ {n:'Купе BK-GT',p:500,kmh:155,acc:1.14,grip:1.15,col:4,d:'Заряженное купе с широким обвесом'}];
+const DS={eng:'+15 км/ч за уровень',tire:'сцепление, +3 км/ч',susp:'разгон и отклик'},IC={eng:'⚙️',tire:'🛞',susp:'🔩'};
+let gmode='show',pcar=0,use3=false,thTried=false,TH=null,thS=0,q3=[],R3,SC3,CAM3,POD,PL,RING,CARG,cur3='',l3=0,graf=0,gt=0;
+const TNV=()=>Object.assign({car:P.car|0},P.up);
+function GV(){const id=pcar,cur=id===P.car,t=cur?{up:P.up,col:P.col}:(P.cu[id]||{up:{tire:0,susp:0,eng:0},col:CARS[id].col});
+ return{id,col:t.col|0,up:t.up,tn:Object.assign({car:id},t.up)}}
+function selectCar(id){if(id===P.car)return;P.cu[P.car]={up:P.up,col:P.col};P.car=id;const t=P.cu[id]||{up:{},col:CARS[id].col};
+ P.up=Object.assign({tire:0,susp:0,eng:0},t.up);P.col=P.own.includes(t.col|0)?t.col|0:0;save()}
+function drawGarage(){const c=CARS[pcar];$('gst').textContent=P.stars;$('gsp').textContent=topKmh()+' км/ч';$('gn').innerHTML='<b>'+c.n+'</b><br><small>'+c.d+'</small>';
+ let h='';
+ if(gmode==='tune'){h='<div class="gb2"><div class="lb">🎨 ЦВЕТ</div><div class="sw">'+COLS.map(([c,pr],i)=>`<button class="swb${P.col===i?' sel':''}" data-a="col" data-i="${i}" style="background:${c}">${P.own.includes(i)?'':pr}</button>`).join('')+'</div></div>';
+  for(const k of['eng','tire','susp']){const [n,,pr]=UPG[k],l=P.up[k];h+=`<div class="gb2"><div class="lb" style="margin:0">${IC[k]} ${n.split(' / ')[0].toUpperCase()}</div><div class="pp">${'●'.repeat(l)+'○'.repeat(pr.length-l)}</div><small>${DS[k]}</small>${l<pr.length?`<button class="b t" data-a="${k}">${pr[l]} ⭐</button>`:'<b>MAX</b>'}</div>`}}
+ else if(gmode==='cars')h=CARS.map((cr,i)=>{const own=P.cars.includes(i);return `<div class="gb2${pcar===i?' sel':''}" data-pv="${i}"><b>${cr.n}</b><small>${cr.d}</small><small>🏁 ${cr.kmh} км/ч · разгон ×${cr.acc} · сцепление ×${cr.grip}</small>${P.car===i?'<b class="pp">✔ АКТИВНА</b>':own?`<button class="b t" data-a="use" data-i="${i}">ВЫБРАТЬ</button>`:`<button class="b n t" data-a="buy" data-i="${i}">${cr.p} ⭐</button>`}</div>`}).join('');
  $('gl').innerHTML=h}
-$('gl').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+$('gl').onclick=e=>{const b=e.target.closest('button[data-a]');
+ if(!b){const c=e.target.closest('[data-pv]');if(c){pcar=+c.dataset.pv;drawGarage();refresh3()}return}
+ const a=b.dataset.a;
  if(a==='col'){const i=+b.dataset.i,pr=COLS[i][1];if(!P.own.includes(i)){if(P.stars<pr)return toast('Не хватает Stars');P.stars-=pr;P.own.push(i)}P.col=i}
+ else if(a==='buy'||a==='use'){const i=+b.dataset.i;if(a==='buy'){const pr=CARS[i].p;if(P.stars<pr)return toast('Не хватает Stars: нужно '+pr);P.stars-=pr;if(!P.cars.includes(i))P.cars.push(i);if(!P.own.includes(CARS[i].col))P.own.push(CARS[i].col)}selectCar(i);pcar=i}
  else{const pr=UPG[a][2],l=P.up[a];if(l>=pr.length)return;if(P.stars<pr[l])return toast('Не хватает Stars: нужно '+pr[l]);P.stars-=pr[l];P.up[a]++}
- save();drawGarage();drawMenu()};
-$('gb').onclick=()=>show('menu');
-const gc=$('gc'),G2=gc.getContext('2d');let graf=0,gt=0;
+ save();drawGarage();drawMenu();refresh3()};
+$('gtune').onclick=()=>{gmode='tune';pcar=P.car;gApply()};$('gcars').onclick=()=>{gmode='cars';gApply()};
+$('gb').onclick=()=>{if(gmode==='show')show('menu');else{gmode='show';pcar=P.car;gApply()}};
+function gApply(){const g=$('garage');['show','tune','cars'].forEach(x=>g.classList.toggle('gm-'+x,x===gmode));g.classList.toggle('u3',use3&&!!R3);gResize();gResize3();drawGarage();refresh3()}
+function garageOn(){gmode='show';pcar=P.car|0;gApply();if(!graf)graf=requestAnimationFrame(gFrame);
+ if(!thTried){thTried=true;loadThree(ok=>{if(ok&&init3())use3=true;else toast('3D недоступно: включён 2D-режим');if(scr==='garage')gApply()})}}
+function garageOff(){if(graf){cancelAnimationFrame(graf);graf=0}if(CARG&&POD){POD.remove(CARG);disp3(CARG);CARG=null;cur3=''}}   // стоп цикла рендера и очистка модели
+// --- Three.js: загрузка с запасным 2D-режимом ---
+function loadThree(cb){if(window.THREE){TH=window.THREE;thS=2;return cb(true)}if(thS===-1)return cb(false);if(thS===1){q3.push(cb);return}
+ thS=1;q3=[cb];const done_=ok=>{q3.splice(0).forEach(f=>f(ok))};
+ try{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  sc.onload=()=>{TH=window.THREE;thS=TH?2:-1;done_(!!TH)};sc.onerror=()=>{thS=-1;done_(false)};document.head.appendChild(sc);
+  setTimeout(()=>{if(thS===1){thS=-1;done_(false)}},7000)}catch(e){thS=-1;done_(false)}}
+function init3(){try{const cvs=$('g3');R3=new TH.WebGLRenderer({canvas:cvs,antialias:true,alpha:true});R3.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ cvs.addEventListener('webglcontextlost',ev=>{ev.preventDefault();use3=false;$('garage').classList.remove('u3')});
+ SC3=new TH.Scene();CAM3=new TH.PerspectiveCamera(38,1,.1,100);
+ SC3.add(new TH.AmbientLight(0xffffff,.6));const dl=new TH.DirectionalLight(0xffffff,.9);dl.position.set(4,6,5);SC3.add(dl);
+ PL=new TH.PointLight(0x35e0ff,1.6,14);PL.position.set(0,.5,0);SC3.add(PL);                     // подсветка под авто: цвет кузова
+ POD=new TH.Group();const base=new TH.Mesh(new TH.CylinderGeometry(3.1,3.3,.35,48),new TH.MeshStandardMaterial({color:0x1d1548,metalness:.6,roughness:.4}));base.position.y=-.18;POD.add(base);
+ RING=new TH.Mesh(new TH.TorusGeometry(3.1,.05,8,64),new TH.MeshBasicMaterial({color:0x35e0ff}));RING.rotation.x=Math.PI/2;POD.add(RING);
+ for(let i=0;i<14;i++){const a=i/14*6.2832,m=new TH.Mesh(new TH.BoxGeometry(.18,.06,.3),new TH.MeshBasicMaterial({color:i%2?0xff2bd6:0x35e0ff}));m.position.set(Math.cos(a)*2.75,.01,Math.sin(a)*2.75);m.rotation.y=-a;POD.add(m)}
+ SC3.add(POD);return true}catch(e){console.error(e);R3=null;return false}}
+function gResize3(){if(!R3)return;const c=$('g3'),w=c.clientWidth,h=c.clientHeight;if(w<2||h<2)return;const ar=w/h;R3.setSize(w,h,false);CAM3.aspect=ar;
+ CAM3.fov=Math.max(38,Math.min(80,2*Math.atan(.45/ar)*57.3));CAM3.position.set(0,2.4,ar<1?9:7.4);CAM3.lookAt(0,.8,0);CAM3.updateProjectionMatrix()}
+function disp3(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
+function refresh3(){if(!use3||!R3)return;const v=GV(),key=v.id+'|'+v.col+'|'+v.up.tire+v.up.susp+v.up.eng;if(key===cur3)return;cur3=key;
+ if(CARG){POD.remove(CARG);disp3(CARG)}const c=parseInt(COLS[v.col][0].slice(1),16);CARG=build3(v.id,c,v.up);POD.add(CARG);PL.color.setHex(c);RING.material.color.setHex(c)}
+function build3(id,col,up){const T3=TH,g=new T3.Group(),M=(c,o)=>new T3.MeshStandardMaterial(Object.assign({color:c,metalness:.5,roughness:.35},o)),
+ body=M(col),glass=M(0x0d1630,{metalness:.9,roughness:.1}),dark=M(0x0b0b12,{metalness:.2,roughness:.7}),chrome=M(0xd0d4de,{metalness:1,roughness:.2}),
+ hl=M(0xfff4c2,{emissive:0xfff4c2,emissiveIntensity:1}),tlm=M(0xff2a2a,{emissive:0xff1010,emissiveIntensity:1}),
+ B=(w,h,l)=>new T3.BoxGeometry(w,h,l),A=(geo,mat,x,y,z,f)=>{const m=new T3.Mesh(geo,mat);m.position.set(x,y,z);if(f)f(m);g.add(m);return m};
+ const d=[{w:1.7,l:3.3,h:.5,cw:1.5,cl:1.7,ch:.55,cz:-.25,r:.38,x:.88,z:1.05},{w:1.8,l:4.1,h:.5,cw:1.55,cl:1.9,ch:.5,cz:-.2,r:.4,x:.92,z:1.3},{w:1.95,l:4.2,h:.42,cw:1.55,cl:1.6,ch:.45,cz:-.45,r:.43,x:1.0,z:1.35}][id]||{w:1.7,l:3.3,h:.5,cw:1.5,cl:1.7,ch:.55,cz:-.25,r:.38,x:.88,z:1.05},
+ by=d.r+d.h/2-.08-.03*up.susp,top=by+d.h/2,hz=d.l/2,tw=.3+.08*up.tire+(id==2?.06:0),rim=[0x9aa0ad,0x35e0ff,0xffd23f][up.tire|0],rot=m=>m.rotation.z=Math.PI/2;
+ A(B(d.w,d.h,d.l),body,0,by,0);A(B(d.cw,d.ch,d.cl),glass,0,top+d.ch/2,d.cz);A(B(d.cw-.1,.06,d.cl-.2),body,0,top+d.ch+.03,d.cz);
+ for(const sx of[-1,1])for(const sz of[-1,1]){A(new T3.CylinderGeometry(d.r,d.r,tw,24),dark,sx*d.x,d.r,sz*d.z,rot);
+  A(new T3.CylinderGeometry(d.r*.62,d.r*.62,tw+.02,16),M(rim,{emissive:up.tire?rim:0,emissiveIntensity:.5,metalness:.9,roughness:.25}),sx*d.x,d.r,sz*d.z,rot);
+  if(up.tire)A(B(.08,.16,.1),M(0xff2a2a),sx*(d.x+tw/2),d.r+.12,sz*d.z+.18)}
+ if(id===0)for(const s of[-1,1]){A(new T3.SphereGeometry(.15,12,8),hl,s*.55,by+.05,hz+.01);A(B(.25,.12,.05),tlm,s*.6,by+.1,-hz-.01)}
+ if(id===1){A(B(d.w-.3,.12,.05),chrome,0,by,hz+.01);A(B(d.w-.2,.04,.7),body,0,top+.02,-hz+.55);
+  for(const s of[-1,1]){A(B(.4,.1,.05),hl,s*.62,by+.1,hz+.01);A(B(.4,.1,.05),tlm,s*.6,by+.1,-hz-.01);A(B(.06,.12,d.l*.6),dark,s*(d.w/2+.01),by-.2,0)}}
+ if(id===2){A(B(d.w,.08,.5),dark,0,d.r-.05,hz+.1);A(B(d.w-.2,.08,.05),tlm,0,by+.1,-hz-.01);A(B(d.w+.1,.05,.45),dark,0,top+d.ch+.4,-hz+.2);
+  for(const s of[-1,1]){A(B(.55,.05,.05),hl,s*.6,by+.1,hz+.01);A(B(.35,.04,.5),dark,s*.35,top+.02,hz-.9);A(B(.2,.18,.5),body,s*(d.w/2),by,-d.z);A(B(.05,.35,.1),dark,s*.6,top+d.ch+.2,-hz+.2)}}
+ if(up.susp||id===2){const gc_=up.susp>1?0xffd23f:0xd0d4de;for(const s of id===2?[-.5,-.3,.3,.5]:[-.35,.35])A(new T3.CylinderGeometry(.06,.06,.25,10),M(gc_,{metalness:1,roughness:.2}),s,by-.15,-hz-.05,m=>m.rotation.x=Math.PI/2)}
+ if(up.susp&&id<2)A(B(d.w-.3,.05,.35),dark,0,top+d.ch*.9,d.cz-d.cl/2);
+ if(up.eng){A(B(.7,.08,.6),dark,0,top+.04,hz-.8);A(new T3.PlaneGeometry(d.w*1.3,d.l*1.15),new T3.MeshBasicMaterial({color:0x35e0ff,transparent:true,opacity:.14+.1*up.eng,side:T3.DoubleSide}),0,.03,0,m=>m.rotation.x=-Math.PI/2);
+  if(up.eng>1)for(const s of[-1,1])A(B(.06,.2,.5),dark,s*(d.w/2+.02),by,0);
+  if(up.eng>2)A(new T3.CylinderGeometry(.14,.14,.3,16),M(0x35e0ff,{emissive:0x35e0ff,emissiveIntensity:1.2}),0,top+.15,hz-1.1)}
+ return g}
+const gc=$('gc'),G2=gc.getContext('2d');
 function gResize(){const d=Math.min(devicePixelRatio||1,2);gc.width=Math.max(2,gc.clientWidth*d|0);gc.height=Math.max(2,gc.clientHeight*d|0)}
-addEventListener('resize',gResize);
-function gFrame(ts){if(scr!=='garage'){graf=0;return}graf=requestAnimationFrame(gFrame);gt=ts/1000;try{drawStage()}catch(e){console.error(e)}}
-function drawStage(){if(gc.width<4)gResize();X=G2;                    // подиум рисуется теми же функциями на своём canvas
- try{const W=gc.width,H=gc.height,c=COLS[P.col][0],cx=W*.5,py=H*.6,pw=W*.4,ph=pw*.24,t=gt;
+addEventListener('resize',()=>{gResize();gResize3()});
+function gFrame(ts){if(scr!=='garage'){graf=0;return}graf=requestAnimationFrame(gFrame);gt=ts/1000;
+ try{if(use3&&R3){const dt=Math.min(.05,(ts-l3)/1000||0);l3=ts;POD.rotation.y+=dt*.6;R3.render(SC3,CAM3)}else drawStage()}
+ catch(e){console.error(e);use3=false;$('garage').classList.remove('u3')}}
+function drawStage(){if(gc.width<4)gResize();X=G2;                    // запасная 2D-сцена, если Three.js недоступен
+ try{const W=gc.width,H=gc.height,v=GV(),c=COLS[v.col][0],cx=W*.5,py=H*.6,pw=Math.min(W*.4,H*.3),ph=pw*.24,t=gt;
   const bg=X.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#140b3a');bg.addColorStop(1,'#06031a');X.fillStyle=bg;X.fillRect(0,0,W,H);
   const gl=X.createRadialGradient(cx,py,pw*.1,cx,py,pw*1.6);gl.addColorStop(0,c+'99');gl.addColorStop(1,c+'00');X.fillStyle=gl;X.fillRect(0,0,W,H);
   const sd=X.createLinearGradient(0,py,0,py+ph);sd.addColorStop(0,'#2a2058');sd.addColorStop(1,'#0c0724');
-  X.fillStyle=sd;X.fillRect(cx-pw,py,pw*2,ph*.8);ell(cx,py+ph*.8,pw,ph,'#0c0724');
-  ell(cx,py,pw,ph,'#1d1548');ell(cx,py,pw*.8,ph*.8,'#261b5c');
+  X.fillStyle=sd;X.fillRect(cx-pw,py,pw*2,ph*.8);ell(cx,py+ph*.8,pw,ph,'#0c0724');ell(cx,py,pw,ph,'#1d1548');ell(cx,py,pw*.8,ph*.8,'#261b5c');
   X.strokeStyle=c;X.lineWidth=Math.max(2,W*.008);X.beginPath();X.ellipse(cx,py,pw,ph,0,0,7);X.stroke();
-  for(let i=0;i<28;i++){const a=t*.9+i*.2244,sy=Math.sin(a);rc(cx+Math.cos(a)*pw*.9-2,py+sy*ph*.9-2,sy>0?5:3,sy>0?5:3,sy>0?c:c+'55')}   // вращение подиума
-  X.save();X.translate(cx,0);X.scale(.9+.1*Math.cos(t*.9),1);X.translate(-cx,0);drawCar(cx,py-ph*.05,pw*1.05,c,0,false,false,P.up);X.restore();
+  for(let i=0;i<28;i++){const a=t*.9+i*.2244,sy=Math.sin(a);rc(cx+Math.cos(a)*pw*.9-2,py+sy*ph*.9-2,sy>0?5:3,sy>0?5:3,sy>0?c:c+'55')}
+  X.save();X.translate(cx,0);X.scale(.9+.1*Math.cos(t*.9),1);X.translate(-cx,0);drawCar(cx,py-ph*.05,pw*1.05,c,0,false,false,v.tn);X.restore();
  }finally{X=RX}}
+// --- админ-панель (PIN на клиенте: защита от случайных нажатий) ---
+const ADMIN_PIN='7777';let adminOK=false;
+function adList(){const m=new Map(),mid=ST.id||'me';m.set(mid,{id:mid,name:P.name+' (вы)'});TOP.forEach(r=>{if(!m.has(r.id))m.set(r.id,{id:r.id,name:r.name})});return[...m.values()]}
+function drawAdmin(){$('adg').style.display=adminOK?'none':'grid';$('adbox').style.display=adminOK?'grid':'none';if(!adminOK)return;
+ const L=P.ledger&&typeof P.ledger==='object'?P.ledger:{};
+ $('adbox').innerHTML=`<div class="c pr"><span>⭐ Баланс</span><b>${P.stars}</b></div>
+ <div class="r"><input id="adn" type="number" inputmode="numeric" placeholder="Число Stars"><button class="b" data-ad="add">Начислить</button></div>
+ <div class="r"><button class="b g t" data-ad="q100">+100</button><button class="b g t" data-ad="q500">+500</button><button class="b g t" data-ad="q1000">+1000</button><button class="b g t" data-ad="reset">Сброс</button></div>
+ <div class="lb">👤 ИГРОК (из топа и локальный)</div><select id="adp">${adList().map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select>
+ <button class="b g" data-ad="give">Выдать выбранному игроку</button>
+ <small class="dim">Себе баланс меняется сразу. Другому игроку запись остаётся только в локальном журнале: на его устройство она не попадёт без правок server.js.</small>
+ ${Object.keys(L).map(k=>`<div class="c pr"><span>${esc(L[k].name)}</span><b>+${L[k].n|0} ⭐ (локально)</b></div>`).join('')}
+ <div class="lb">🚗 МАШИНЫ И ТЮНИНГ</div>
+ <button class="b g" data-ad="cars">Открыть все машины</button><button class="b g" data-ad="maxup">Макс. тюнинг активной машины</button>
+ <button class="b g" data-ad="colors">Открыть все цвета</button><button class="b g" data-ad="rst">Сбросить тюнинг активной</button>`}
+$('adbox').onclick=e=>{const b=e.target.closest('button[data-ad]');if(!b)return;const a=b.dataset.ad,n=Math.floor(+($('adn')||{}).value)||0;
+ if(a==='add'){if(n<=0)return toast('Введите число больше 0');P.stars+=n}
+ else if(a==='q100'||a==='q500'||a==='q1000')P.stars+=+a.slice(1);
+ else if(a==='reset')P.stars=0;
+ else if(a==='give'){const id=$('adp').value;if(n<=0)return toast('Введите число больше 0');
+  if(id===(ST.id||'me'))P.stars+=n;else{const r=adList().find(x=>x.id===id);P.ledger=P.ledger&&typeof P.ledger==='object'?P.ledger:{};const en=P.ledger[id]||(P.ledger[id]={name:r?r.name:id,n:0});en.n+=n}}
+ else if(a==='cars'){P.cars=[0,1,2];CARS.forEach(c=>{if(!P.own.includes(c.col))P.own.push(c.col)})}
+ else if(a==='maxup')P.up={tire:2,susp:2,eng:3};
+ else if(a==='colors')P.own=[0,1,2,3,4,5];
+ else if(a==='rst')P.up={tire:0,susp:0,eng:0};
+ P.stars=Math.max(0,P.stars|0);save();drawMenu();drawAdmin();toast('Готово')};
+$('adgo').onclick=()=>{if($('adpin').value===ADMIN_PIN){adminOK=true;$('adpin').value='';drawAdmin()}else toast('Неверный PIN')};
+$('adb').onclick=()=>{show('admin');drawAdmin()};$('adback').onclick=()=>{adminOK=false;show('prof')};
 const starAt=m=>{const q=m%120;return q>=30&&q<=36&&(q-30)%3==0};              // кластер из 3 звёзд каждые 120 сегментов
 const lane=m=>[-.55,0,.55][Math.floor(hh(Math.floor(m/120)+7)*3)%3];
 function star(x,y,r){ell(x,y,r*1.8,r*1.8,'#ffe13540');X.fillStyle='#ffe135';X.beginPath();for(let i=0;i<10;i++){const a=-1.5708+i*.6283,q=i%2?r*.45:r;X[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q)}X.closePath();X.fill()}
@@ -401,20 +507,24 @@ function arch(a,m){const s=a.rw,y=a.sy,x0=a.cx-s*1.3,x1=a.cx+s*1.3,h=s*1.25;
  if(T.th==2){const c=NC[m/100%3|0];rc(x0-s*.04,y-h,s*.08,h,c);rc(x1-s*.04,y-h,s*.08,h,c);rc(x0,y-h-s*.04,x1-x0,s*.1,c);rc(x0,y-h-s*.1,x1-x0,s*.22,c+'30')}
  else{rc(x0-s*.05,y-h,s*.1,h,'#2b2b38');rc(x1-s*.05,y-h,s*.1,h,'#2b2b38');rc(x0,y-h-s*.12,x1-x0,s*.3,'#1f7a4a');rc(x0+s*.1,y-h-s*.05,(x1-x0)*.5,s*.04,'#ffffff');rc(x0+s*.1,y-h+s*.05,(x1-x0)*.35,s*.04,'#ffffff')}}
 
-function drawCar(x,y,w,c,yw,br,gas,tn){const tl=tn?tn.tire:0,sl=tn?tn.susp:0,el=tn?tn.eng:0;
- X.save();X.translate(x,y+(br?w*.02:0));X.rotate(yw*.2);
+function drawCar(x,y,w,c,yw,br,gas,tn){const tl=tn?tn.tire:0,sl=tn?tn.susp:0,el=tn?tn.eng:0,cr=tn?tn.car|0:0;
+ const bw=[.5,.52,.58][cr],bh=[.3,.3,.26][cr],ct=[.54,.5,.44][cr],cw=[.32,.34,.36][cr],wx=[.38,.4,.44][cr],wh=[.38,.38,.42][cr];
+ X.save();X.translate(x,y+(br?w*.02:0)+sl*w*.01);X.rotate(yw*.2);
  X.fillStyle='#0008';X.beginPath();X.ellipse(0,w*.08,w*.62,w*.13,0,0,7);X.fill();
- if(el)rc(-w*.5,w*.02,w,w*.025*el,'#35e0ff88');
- rc(-w*.58-tl*w*.02,-w*.3,w*.2+tl*w*.02,w*.38,'#0b0b12');rc(w*.38,-w*.3,w*.2+tl*w*.02,w*.38,'#0b0b12');
- if(tl){const rm=tl>1?'#ffd23f':'#35e0ff';rc(-w*.54-tl*w*.02,-w*.2,w*.12,w*.04,rm);rc(w*.42,-w*.2,w*.12,w*.04,rm)}
- X.fillStyle=c;X.beginPath();X.moveTo(-w*.5,0);X.lineTo(-w*.44,-w*.3);X.lineTo(w*.44,-w*.3);X.lineTo(w*.5,0);X.fill();
- X.fillStyle='#10162b';X.beginPath();X.moveTo(-w*.32,-w*.3);X.lineTo(-w*.24,-w*.54);X.lineTo(w*.24,-w*.54);X.lineTo(w*.32,-w*.3);X.fill();
- X.fillStyle='#ffffff30';X.beginPath();X.moveTo(-w*.28,-w*.33);X.lineTo(-w*.22,-w*.5);X.lineTo(-w*.05,-w*.5);X.lineTo(-w*.12,-w*.33);X.fill();
- rc(-w*.52,-w*.62,w*1.04,w*.07,'#0b0b12');rc(-w*.36,-w*.57,w*.05,w*.28,'#0b0b12');rc(w*.31,-w*.57,w*.05,w*.28,'#0b0b12');
- const bl=br?'#ff2a2a':'#8a1426';rc(-w*.44,-w*.22,w*.22,w*.09,bl);rc(w*.22,-w*.22,w*.22,w*.09,bl);
+ if(el)rc(-bw*w,w*.02,bw*2*w,w*.025*el,'#35e0ff88');
+ const tw=(.2+tl*.02)*w;rc(-wx*w-tw,-(wh-.08)*w,tw,wh*w,'#0b0b12');rc(wx*w,-(wh-.08)*w,tw,wh*w,'#0b0b12');
+ if(tl){const rm=tl>1?'#ffd23f':'#35e0ff';rc(-wx*w-tw*.8,-(wh-.2)*w,tw*.6,w*.04,rm);rc(wx*w+tw*.2,-(wh-.2)*w,tw*.6,w*.04,rm)}
+ X.fillStyle=c;X.beginPath();X.moveTo(-bw*w,0);X.lineTo(-(bw-.06)*w,-bh*w);X.lineTo((bw-.06)*w,-bh*w);X.lineTo(bw*w,0);X.fill();
+ X.fillStyle='#10162b';X.beginPath();X.moveTo(-cw*w,-bh*w);X.lineTo(-(cw-.08)*w,-ct*w);X.lineTo((cw-.08)*w,-ct*w);X.lineTo(cw*w,-bh*w);X.fill();
+ X.fillStyle='#ffffff30';X.beginPath();X.moveTo(-(cw-.04)*w,-(bh+.03)*w);X.lineTo(-(cw-.1)*w,-(ct-.04)*w);X.lineTo(-w*.05,-(ct-.04)*w);X.lineTo(-w*.12,-(bh+.03)*w);X.fill();
+ if(cr==0){rc(-w*.4,-(ct+.05)*w,w*.8,w*.05,'#0b0b12')}
+ else if(cr==1){rc(-bw*w,-(bh+.03)*w,bw*2*w,w*.04,c);rc(-w*.3,-w*.16,w*.6,w*.03,'#d0d4de')}
+ else{rc(-w*.58,-(ct+.14)*w,w*1.16,w*.07,'#0b0b12');rc(-w*.4,-(ct+.1)*w,w*.05,w*.1,'#0b0b12');rc(w*.35,-(ct+.1)*w,w*.05,w*.1,'#0b0b12')}
+ const bl=br?'#ff2a2a':'#8a1426';
+ if(cr==2)rc(-bw*w+w*.04,-w*.2,bw*2*w-w*.08,w*.07,bl);else{rc(-w*.44,-w*.22,w*.22,w*.09,bl);rc(w*.22,-w*.22,w*.22,w*.09,bl)}
  if(br){rc(-w*.56,-w*.28,w*.4,w*.2,'#ff2a2a44');rc(w*.16,-w*.28,w*.4,w*.2,'#ff2a2a44')}
  rc(-w*.12,-w*.1,w*.24,w*.07,'#00000044');
- if(sl){const pc=sl>1?'#ffd23f':'#c9ccd8';rc(-w*.26,-w*.1,w*.12,w*.08,pc);rc(w*.14,-w*.1,w*.12,w*.08,pc)}
+ if(sl||cr==2){const pc=sl>1?'#ffd23f':'#c9ccd8';rc(-w*.26,-w*.1,w*.12,w*.08,pc);rc(w*.14,-w*.1,w*.12,w*.08,pc)}
  if(gas&&v>3){X.fillStyle='#ffb02e';X.beginPath();X.moveTo(-w*.3,0);X.lineTo(-w*.25,w*(.07+Math.random()*.08));X.lineTo(-w*.2,0);X.moveTo(w*.2,0);X.lineTo(w*.25,w*(.07+Math.random()*.08));X.lineTo(w*.3,0);X.fill()}
  X.restore()}
 function kart(x,y,w,c,n){drawCar(x,y,w,c,0,false,true);if(w>40){X.fillStyle='#fff';X.font='bold '+Math.max(10,w*.14|0)+'px system-ui';X.textAlign='center';X.fillText(n,x,y-w*.75)}}
@@ -445,7 +555,7 @@ function draw(){sane();if(cv.width<4)resize();
  if(v>16){X.strokeStyle='rgba(255,255,255,'+(v/90)+')';X.lineWidth=2;X.beginPath();
   for(let i=0;i<16;i++){const a=i*.39+(fr%3)*.05,c=Math.cos(a),s=Math.sin(a);if(Math.abs(c)<.5)continue;X.moveTo(W/2+c*W*.35,hz+s*H*.3);X.lineTo(W/2+c*W*.6,hz+s*H*.55)}X.stroke()}
  if(flash>0){X.strokeStyle='#ffe135';X.lineWidth=4;X.beginPath();X.arc(W/2,H*.72,W*.15*(1.3-flash),0,7);X.stroke()}
- drawCar(W/2,H*.8,W*.26,PC,yaw,K.brake&&!done,(K.gas||P.auto)&&!done,P.up)}
+ drawCar(W/2,H*.8,W*.26,PC,yaw,K.brake&&!done,(K.gas||P.auto)&&!done,TNV())}
 
 // ---------- старт ----------
 build('city');drawMenu();drawProf();drawTop();openWS();setInterval(()=>tx({t:'p'}),25000);
