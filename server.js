@@ -7,6 +7,7 @@ const PUBLIC_URL = (process.env.PUBLIC_URL || 'https://bayko-racing.enzonic.dev'
 const SECRET = process.env.WEBHOOK_SECRET || 'bayko-' + crypto.createHash('sha256').update('wh' + BOT).digest('hex').slice(0, 24);
 const DB_FILE = path.join(process.env.DATA_DIR || __dirname, 'stats.json');
 const TRACKS = ['city', 'park', 'neon'];
+const ADMIN_PIN = String(process.env.ADMIN_PIN || '7777');     // PIN админ-панели (проверяется на сервере)
 
 // ---------- статистика (файл, атомарная запись) ----------
 let db = {}, dirty = false;
@@ -76,7 +77,7 @@ const srv = http.createServer((q, r) => {
 });
 
 // ---------- комнаты ----------
-const wss = new WebSocketServer({ server: srv, path: '/ws' });
+const wss = new WebSocketServer({ server: srv, path: '/ws', maxPayload: 65536 });
 const rooms = new Map();
 let nid = 1;
 const send = (ws, m) => ws.readyState === 1 && ws.send(JSON.stringify(m));
@@ -146,6 +147,41 @@ function leave(ws) {
   push(r); checkEnd(r);
 }
 
+// ---------- звёзды от админа: очередь начислений на сервере ----------
+const online = uid => [...wss.clients].filter(w => w.readyState === 1 && w.uid === uid);
+function deliver(ws) {
+  const r = ws.uid && db[ws.uid];
+  if (!r || !Array.isArray(r.inbox) || !r.inbox.length) return;
+  send(ws, { t: 'grants', list: r.inbox.map(g => ({ id: g.id, n: g.n })) });
+}
+function pinOK(ws, pin) {
+  const now = Date.now();
+  if (ws.pinBlock && now < ws.pinBlock) return false;
+  if (String(pin) === ADMIN_PIN) { ws.pinFail = 0; return true; }
+  ws.pinFail = (ws.pinFail | 0) + 1;
+  if (ws.pinFail >= 5) { ws.pinBlock = now + 60000; ws.pinFail = 0; }
+  return false;
+}
+function resolveTarget(t) {
+  t = String(t || '').trim().slice(0, 40); if (!t) return null;
+  if (db[t]) return { id: t, name: db[t].name };
+  const low = t.toLowerCase(), c = Object.entries(db).filter(([, r]) => String(r.name).toLowerCase() === low);
+  if (c.length) { const on = c.find(([id]) => online(id).length); const [id, r] = on || c[0]; return { id, name: r.name }; }
+  if (/^tg\d{1,15}$/i.test(t)) return { id: 'tg' + t.slice(2), name: null };      // ID, который сервер ещё не видел
+  if (/^g[a-z0-9]{1,16}$/.test(t)) return { id: t, name: null };
+  if (/^\d{3,15}$/.test(t)) return { id: 'tg' + t, name: null };
+  return null;
+}
+function adminPlayers() {
+  const rows = new Map();
+  wss.clients.forEach(w => { if (w.readyState === 1 && w.uid) rows.set(w.uid, { id: w.uid, name: w.nm || (db[w.uid] && db[w.uid].name) || 'Racer', online: true, room: w.room ? w.room.code : null }); });
+  Object.entries(db).forEach(([id, r]) => { if (!rows.has(id) && (r.races > 0 || (r.inbox && r.inbox.length))) rows.set(id, { id, name: r.name, online: false, room: null }); });
+  return [...rows.values()].map(x => Object.assign(x, {
+    stars: db[x.id] ? db[x.id].stars | 0 : 0,
+    queued: db[x.id] && db[x.id].inbox ? db[x.id].inbox.reduce((a, g) => a + g.n, 0) : 0
+  })).sort((a, b) => (b.online - a.online) || (b.queued - a.queued)).slice(0, 80);
+}
+
 wss.on('connection', ws => {
   ws.id = nid++; ws.alive = true;
   ws.on('pong', () => ws.alive = true);
@@ -157,9 +193,40 @@ wss.on('connection', ws => {
         const a = auth(m.initData);
         ws.uid = a ? a.uid : 'g' + String(m.gid || ws.id).replace(/\W/g, '').slice(0, 16);
         ws.nm = String(m.name || (a && a.name) || 'Racer').slice(0, 12);
-        rec(ws.uid, ws.nm); dirty = true; sendStats(ws); break;
+        const rr = rec(ws.uid, ws.nm);
+        if (Number.isFinite(+m.stars)) rr.stars = Math.max(0, Math.min(1e9, Math.floor(+m.stars)));
+        dirty = true; sendStats(ws); deliver(ws); break;
       }
       case 'top': send(ws, { t: 'top', top: top() }); break;
+      case 'bal':                                                    // снимок баланса Stars (со слов клиента) для учёта на сервере
+        if (ws.uid) { const v = Math.floor(+m.stars); if (Number.isFinite(v)) { rec(ws.uid).stars = Math.max(0, Math.min(1e9, v)); dirty = true; } }
+        break;
+      case 'gack':                                                   // клиент подтвердил получение начислений: убираем из очереди
+        if (ws.uid && db[ws.uid] && Array.isArray(m.ids)) {
+          const r0 = db[ws.uid], ids = new Set(m.ids.slice(0, 50).map(String)); let sum = 0;
+          r0.inbox = (r0.inbox || []).filter(g => { if (ids.has(g.id)) { sum += g.n; return false; } return true; });
+          if (sum) { r0.granted = (r0.granted | 0) + sum; dirty = true; flush(); }
+        } break;
+      case 'ap':                                                     // админ: список игроков
+        if (!pinOK(ws, m.pin)) return send(ws, { t: 'admin_res', ok: false, msg: 'Неверный PIN' });
+        send(ws, { t: 'admin_players', list: adminPlayers() }); break;
+      case 'ag': {                                                   // админ: начислить звёзды игроку
+        if (!pinOK(ws, m.pin)) return send(ws, { t: 'admin_res', ok: false, msg: 'Неверный PIN (или слишком много попыток)' });
+        const n = Math.floor(+m.amount);
+        if (!Number.isFinite(n) || n < 1 || n > 100000) return send(ws, { t: 'admin_res', ok: false, msg: 'Сумма: целое число от 1 до 100000' });
+        const tg = resolveTarget(m.target);
+        if (!tg) return send(ws, { t: 'admin_res', ok: false, msg: 'Игрок не найден. Введите точный ник или ID вида tg123456.' });
+        const r1 = rec(tg.id, tg.name || undefined);
+        r1.inbox = Array.isArray(r1.inbox) ? r1.inbox : [];
+        r1.inbox.push({ id: crypto.randomBytes(6).toString('hex'), n, ts: Date.now() });
+        if (r1.inbox.length > 200) r1.inbox.shift();
+        dirty = true; flush();
+        const conns = online(tg.id); conns.forEach(deliver);
+        send(ws, { t: 'admin_res', ok: true, status: conns.length ? 'sent' : 'queued', id: tg.id, name: r1.name, amount: n,
+          msg: conns.length ? 'Зачислено сразу: игрок онлайн' : 'В очереди: применится, когда игрок зайдёт в игру' });
+        send(ws, { t: 'admin_players', list: adminPlayers() });
+        break;
+      }
       case 'solo':
         if (ws.uid && TRACKS.includes(m.track) && +m.time > 5000) {
           const s = rec(ws.uid); s.races++; s.finishes++;
