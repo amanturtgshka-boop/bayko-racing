@@ -191,7 +191,7 @@ const TR={
 let scr='menu',ws,Q=[],me=0,room=null,trk='city',curK='city',solo=false,rtm,rt=0,ST=localST(),TOP=cachedTop();
 let T,S=[],N=1,mp=[],pos=0,v=0,px=0,vx=0,yaw=0,steer=0,done=false,racing=false,t0=0,rivals={},last=0,bgx=0,rank=1,fr=0,lastTx=0,raf,iv,PC=COL[0];
 const K={},cv=$('cv'),RX=cv.getContext('2d'),M=$('mm').getContext('2d');let X=RX;
-let MODE='ring',selMode='ring',FIN_D=1e12,dScore=0,combo=1,driftT=0,gapT=0,meOut=false,elimK=0,myK=0,n0=4,finSent=false,launchT=0,launchQ=1,over=0,boost=0,SMK=[],R3R,SC3R,CAM3R,U3R=false,RL=[],RPL=null,RR={},RBASE=null,spin=0,lean=0;
+let MODE='ring',selMode='ring',FIN_D=1e12,dScore=0,combo=1,driftT=0,gapT=0,meOut=false,elimK=0,myK=0,n0=4,finSent=false,launchT=0,launchQ=1,over=0,boost=0,SMK=[],R3R,SC3R,CAM3R,U3R=false,RL=[],RPL=null,RR={},RBASE=null,spin=0,lean=0,ywS=0;
 
 function show(id){scr=id;if(id!=='race')K.l=K.r=K.gas=K.brake=0;document.querySelectorAll('.s').forEach(e=>e.classList.toggle('on',e.id===id));
  document.body.classList.toggle('nonav',!['menu','mode','top','prof','garage'].includes(id));if(id==='garage')garageOn();else garageOff();
@@ -475,7 +475,6 @@ function gearStep(dt,gas){cut=Math.max(0,cut-dt);flameT=Math.max(0,flameT-dt);la
  if(!man){if(rpm>=.96&&gear<6){gear++;cut=.13;flameT=.2;bang(.9);setTimeout(()=>bang(.35),70)}else if(gear>1&&v<MAXV*GT[gear-2]*.8)gear--}   // авто-КПП: переключение на отсечке
  else if(v>gt_){v=gt_;if(gas)over=.35}                                                               // драг: упор в отсечку, перекрут сбивает темп
  const g2=MAXV*GT[gear-1];rpm=.2+.8*Math.min(1.08,v/g2);
- if(gear===6&&rpm>.93)rpm=.93+.05*Math.sin(performance.now()/45);
  let f=GM[gear-1];if(rpm<.45)f*=.7;if(cut>0)f=0;if(over>0)f*=.5;if(launchT>0)f*=launchQ;if(boost>0)f*=1.18;return f}
 function launchStart(){const q=lrpm;gear=1;if(q>=.6&&q<=.82){launchQ=1.25;launchT=1.4;msgT('ИДЕАЛЬНЫЙ СТАРТ!')}else if(q>.82){launchQ=.5;launchT=1.3;msgT('БУКСОВКА!')}else if(q>=.4){launchQ=.85;launchT=1;msgT('Слабый старт')}else{launchQ=.7;launchT=1;msgT('Просадка')}}
 function shiftUp(){if(MODE!=='drag'||!racing||done||gear>=6||cut>0)return;const r=rpm;gear++;flameT=.2;
@@ -490,7 +489,7 @@ function modeHud(now){const el=racing?now-t0:0;let lap,ps,tm=fmt(el);
  else if(MODE==='drift'){lap='#'+rank;ps='★ '+Math.floor(dScore)+' ×'+combo;tm=fmt(Math.max(0,60000-el))}
  else{lap='живы '+aliveCount();ps=meOut?'ВЫБЫЛ':'⏱ '+Math.max(0,Math.ceil(15-(el/1000)%15))+' с'}
  $('lap').textContent=lap;$('pos').textContent=ps;if(racing&&!done)$('tm').textContent=tm}
-function resetMode(){dScore=0;combo=1;driftT=0;gapT=0;meOut=false;elimK=0;myK=0;finSent=false;launchT=0;launchQ=1;over=0;boost=0;gear=1;rpm=.2;lrpm=.2;cut=0;flameT=0;SMK.length=0;lean=0;spin=0;
+function resetMode(){dScore=0;combo=1;driftT=0;gapT=0;meOut=false;elimK=0;myK=0;finSent=false;launchT=0;launchQ=1;over=0;boost=0;gear=1;rpm=.2;lrpm=.2;cut=0;flameT=0;SMK.length=0;lean=0;spin=0;ywS=0;
  n0=room&&!solo?room.players.length:4;
  if(MODE==='elim'&&solo)for(let i=1;i<=3;i++)rivals['b'+i]={id:'b'+i,bot:1,name:'Бот '+i,ci:i,d:0,rd:0,x:[-.3,.3,0][i-1],v:0,ts:performance.now()};
  $('bs').style.display=MODE==='drag'?'flex':'none';$('bl').style.display=$('br').style.display=MODE==='drag'?'none':'flex';$('tg').textContent=''}
@@ -534,13 +533,18 @@ function rv3(r){let o=RR[r.id];if(o)return o;if(!RBASE)RBASE=build3(0,0xb0b4bc,{
  const m=RBASE.clone(true),c=new TH.Color(COL[r.ci%4]);m.traverse(n=>{if(n.isMesh&&n.material&&n.material.name==='body'){n.material=n.material.clone();n.material.color.copy(c)}});
  m.rotation.y=Math.PI;const h=new TH.Group();h.add(m);SC3R.add(h);return RR[r.id]=mk3(h,m)}       // соперники: общая геометрия, свой цвет слота
 function put3(o,x,y,w,z,yw,roll,sp,fl,br){const s=w/1.9,hl=(o.m.userData.hl||2)*s*Math.sin(.42);
- o.h.position.set(x,CAM3R.top-y+hl,z);o.h.scale.setScalar(s);o.h.rotation.set(.42,0,roll);o.m.rotation.y=Math.PI+yw;o.h.visible=true;
+ o.h.position.set(x,CAM3R.top-y+hl,z);o.h.scale.setScalar(s);o.h.rotation.set(.42,0,roll);o.m.rotation.y=Math.PI-yw;o.h.visible=true;
  o.wh.forEach(q=>q.rotation.y=sp);o.fl.forEach(f=>f.visible=fl);if(o.tl)o.tl.emissiveIntensity=br?3.2:1.2}
 function render3r(W,H){const c=$('r3');if(!RPL)return;if(c.width!==W||c.height!==H){R3R.setSize(W,H,false);CAM3R.right=W;CAM3R.top=H;CAM3R.updateProjectionMatrix()}
  c.style.display='block';spin+=v*.014;const tgt=Math.max(-.14,Math.min(.14,steer*.09+vx*.05));lean+=(tgt-lean)*.2;                       // крен, вращение колёс
  for(const k in RR)RR[k].h.visible=false;
- put3(RPL,W/2,H*.8,W*.26,300,yaw*.8,lean,spin,flameT>0,K.brake&&!done);
- for(const e of RL){const o=rv3(e.r);e.r.sp=(e.r.sp||0)+e.r.v*.014;put3(o,e.x,e.y,e.w,300-Math.min(e.dz,60)*8,0,0,e.r.sp,false,false)}
+ const ywT=Math.max(-.6,Math.min(.6,yaw*.8+(MODE==='drift'?vx*.15:0)));ywS+=(ywT-ywS)*.2;      // угол корпуса: руль + боковой снос (в дрифте), сглаженно
+ put3(RPL,W/2,H*.8,W*.26,300,ywS,lean,spin,flameT>0,K.brake&&!done);
+  const tn_=performance.now();
+ for(const e of RL){const o=rv3(e.r),r=e.r;r.sp=(r.sp||0)+r.v*.014;
+  const dtf=Math.max(.008,Math.min(.05,(tn_-(r.lt||tn_))/1000)),vxr=r.lt?(r.x-r.lx)/dtf:0;r.lx=r.x;r.lt=tn_;
+  r.yw=(r.yw||0)+(Math.max(-.5,Math.min(.5,vxr*.2))-(r.yw||0))*.15;                        // нос соперника смотрит по направлению бокового смещения
+  put3(o,e.x,e.y,e.w,300-Math.min(e.dz,60)*8,r.yw,r.yw*.3,r.sp,false,false)}
  R3R.render(SC3R,CAM3R)}
 
 // --- админ-панель (PIN проверяется и на клиенте, и на сервере) ---
@@ -589,12 +593,12 @@ function pickStars(p0){for(let j=Math.floor(p0);j<=Math.floor(pos);j++){const m=
  if(starAt(m)&&!got.has(j)&&Math.abs(px-lane(m))<.3){got.add(j);gotN++;flash=.25;blip(660+gotN%5*60);$('stc').textContent=gotN}}}
 
 // ---------- звук и управление ----------
-let ac,E,gear=1,rpm=.2,cut=0,lrpm=.2,flameT=0,NB;
+let ac,E,gear=1,rpm=.2,cut=0,lrpm=.2,flameT=0,NB,pg=false;
 function snd(){if(!P.snd)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();
  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=300;lp.Q.value=2.5;
  const am=ac.createGain();am.gain.value=.8;const g=ac.createGain();g.gain.value=0;
  const o1=ac.createOscillator(),o2=ac.createOscillator(),o3=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),l2=ac.createOscillator(),ad=ac.createGain(),m3=ac.createGain();
- o1.type='sawtooth';o2.type='triangle';o3.type='square';l.frequency.value=9;lg.gain.value=3;l.connect(lg);lg.connect(o1.frequency);lg.connect(o2.frequency);
+ o1.type='sawtooth';o2.type='triangle';o3.type='square';l.frequency.value=7;lg.gain.value=.7;l.connect(lg);lg.connect(o1.frequency);lg.connect(o2.frequency);
  l2.frequency.value=12;ad.gain.value=0;l2.connect(ad);ad.connect(am.gain);m3.gain.value=.22;o3.connect(m3);m3.connect(lp);o1.connect(lp);o2.connect(lp);lp.connect(am);am.connect(g);g.connect(ac.destination);
  o1.start();o2.start();o3.start();l.start();l2.start();
  NB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;   // шум для хлопков
@@ -605,9 +609,9 @@ function engine(dt,gas,brk){try{if(!E||!ac||ac.state!=='running'||!P.snd||scr!==
  const t=ac.currentTime,fq=48+rpm*120+(gas?4:0);
  E.o1.frequency.setTargetAtTime(fq,t,.03);E.o2.frequency.setTargetAtTime(fq/2,t,.04);E.o3.frequency.setTargetAtTime(fq*1.5,t,.03);
  E.lp.frequency.setTargetAtTime(230+rpm*rpm*1100+(gas?250:0),t,.05);
- E.ad.gain.setTargetAtTime(gear===6&&rpm>.9?.3:0,t,.05);                                  // 6-я передача: пульсация у отсечки вместо ровного писка
+ E.ad.gain.setTargetAtTime(0,t,.05);                                                  // на максимальной скорости тон ровный, без циклической пульсации
  E.g.gain.setTargetAtTime((.05+.06*rpm)*(gas?1.15:.6)*(cut>0?.05:1),t,cut>0?.01:.05);      // микро-сброс тяги на переключении
- if(!gas&&rpm>.55&&v>8&&Math.random()<.02)bang(.25)}catch(e){}}                            // редкие хлопки при сбросе газа
+ if(pg&&!gas&&rpm>.6&&v>10){bang(.4);if(Math.random()<.5)setTimeout(()=>bang(.2),90)}pg=!!gas}catch(e){}}   // хлопки: на переключениях вверх и при резком сбросе газа
 function bang(vol){try{if(!P.snd||!ac||ac.state!=='running'||!NB)return;const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
  s.buffer=NB;f.type='bandpass';f.frequency.value=700+Math.random()*500;f.Q.value=.7;g.gain.setValueAtTime(vol*.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t,Math.random()*.5,.16);
  const o=ac.createOscillator(),og=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);og.gain.setValueAtTime(vol*.45,t);og.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+.16)}catch(e){}}
