@@ -541,9 +541,9 @@ function cShadow(x,y,w,yw,u){const s=w/1.9,T=Math.sin(TILT),hl=(u.hl||2)*s,sw=(u
  el(x,cy,sw*1.4,hl*T*1.15,.22);el(x,cy,sw*1.05,hl*T*.95,.4);
  for(const sx of[-1,1])for(const sz of[-1,1])el(x+sx*sw*.9*cs-sz*wz*sn*.9,cy+sz*wz*T,.3*s,.5*s*T+1,.6)}                                      // тёмные пятна под колёсами
 function render3r(W,H){const c=$('r3');if(!RPL)return;if(c.width!==W||c.height!==H){R3R.setSize(W,H,false);CAM3R.right=W;CAM3R.top=H;CAM3R.updateProjectionMatrix()}
- c.style.display='block';spin+=v*.014;const tgt=Math.max(-.08,Math.min(.08,steer*.05+vx*.03));lean+=(tgt-lean)*.2;                       // крен, вращение колёс
+ c.style.display='block';spin+=v*.014;const tgt=Math.max(-.08,Math.min(.08,steer*.05+vx*.03));lean=MODE==='drift'?lean+(tgt-lean)*.2:tgt;                       // крен, вращение колёс
  for(const k in RR)RR[k].h.visible=false;
- const ywT=Math.max(-.6,Math.min(.6,yaw*.8+(MODE==='drift'?vx*.15:0)));ywS+=(ywT-ywS)*.2;      // угол корпуса: руль + боковой снос (в дрифте), сглаженно
+ const ywT=Math.max(-.6,Math.min(.6,yaw*.8+(MODE==='drift'?vx*.15:0)));ywS=MODE==='drift'?ywS+(ywT-ywS)*.2:ywT;      // угол корпуса: руль + боковой снос (в дрифте), сглаженно
  cShadow(W/2,H*.77,W*.26,ywS,RPL.m.userData);put3(RPL,W/2,H*.77,W*.26,300,ywS,lean,spin,flameT>0,K.brake&&!done);
   const tn_=performance.now();
  for(const e of RL){const o=rv3(e.r),r=e.r;r.sp=(r.sp||0)+r.v*.014;
@@ -669,10 +669,12 @@ function update(dt,now){sane();flash=Math.max(0,flash-dt);
  if(brk)v-=45*dt;if(done)v-=18*dt;
  if(off&&v>12)v-=(10+v*.6)*dt;                                        // обочина: мягкое замедление
  v=Math.max(0,Math.min(MAXV,v));
- const tg_=can&&MODE!=='drag'?(K.r?1:0)-(K.l?1:0):0;steer+=(tg_-steer)*Math.min(1,(tg_?9*RESP:6)*dt);if(!tg_&&Math.abs(steer)<.02)steer=0;
- yaw+=(steer*.5-yaw)*Math.min(1,7*dt);                                // корпус плавно доворачивается и возвращается
+ const tg_=can&&MODE!=='drag'?(K.r?1:0)-(K.l?1:0):0;const hard=MODE!=='drift';                                                          // жёсткое руление везде, кроме дрифт-битвы
+ if(hard)steer=tg_;else{steer+=(tg_-steer)*Math.min(1,(tg_?9*RESP:6)*dt);if(!tg_&&Math.abs(steer)<.02)steer=0}
+ if(hard)yaw=steer*.5;else yaw+=(steer*.5-yaw)*Math.min(1,7*dt);                                // корпус плавно доворачивается и возвращается
  const f=Math.min(1,v/8),lat=Math.max(-6,Math.min(6,seg*v*v*.3)),slide=v>22&&Math.abs(seg)*v*v>5*GRIP*(DRFT?.6:1)?.5:1;         // на скорости в крутом повороте руль слабеет
- vx+=(yaw*11*f*slide*GRIP-lat-vx*(2.6*(1+.15*(GRIP-1))-(DRFT?.9:0)+(off?2:0)))*dt;                // руль − центробежная − сцепление
+ if(hard){vx=tg_*Math.min(1,v/1.5)*2*GRIP;px-=seg*v*v*.09*dt}                         // кнопка зажата: постоянная боковая скорость; отпущена: vx=0 сразу (кривизна лишь слегка сносит по дуге)
+ else vx+=(yaw*11*f*slide*GRIP-lat-vx*(2.6*(1+.15*(GRIP-1))-(DRFT?.9:0)+(off?2:0)))*dt;                // руль − центробежная − сцепление
  if(v<.5)vx*=.85;
  px+=vx*dt;
  if(Math.abs(px)>1.65){px=Math.sign(px)*1.65;vx=-vx*.3;v*=1-4*dt}      // ограждение
