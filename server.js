@@ -1,21 +1,29 @@
 // BAYKO RACING — сервер: клиент, WebSocket (/ws), комнаты, статистика, Telegram webhook.
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 3000;
 const BOT = process.env.BOT_TOKEN || '';                       // токен ТОЛЬКО из переменной окружения
 const PUBLIC_URL = (process.env.PUBLIC_URL || 'https://bayko-racing.enzonic.dev').replace(/\/$/, '');
 const SECRET = process.env.WEBHOOK_SECRET || 'bayko-' + crypto.createHash('sha256').update('wh' + BOT).digest('hex').slice(0, 24);
-const DB_FILE = path.join(process.env.DATA_DIR || __dirname, 'stats.json');
+// Файл статистики: DATA_DIR (если задан и доступен), иначе временная папка ОС. На read-only хостингах (/var/task) запись в папку приложения запрещена.
+const DB_PATHS = [...new Set([process.env.DATA_DIR && path.join(process.env.DATA_DIR, 'stats.json'), path.join(os.tmpdir(), 'stats.json')].filter(Boolean))];
+let diskOff = false, lastLog = 0, pi = 0;
+const logOnce = msg => { const n = Date.now(); if (n - lastLog > 60000) { lastLog = n; console.error(msg); } };   // не чаще раза в минуту
 const TRACKS = ['city', 'park', 'neon'];
 const ADMIN_PIN = String(process.env.ADMIN_PIN || '7777');     // PIN админ-панели (проверяется на сервере)
 
 // ---------- статистика (файл, атомарная запись) ----------
 let db = {}, dirty = false;
-try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch (e) {}
+for (let i = 0; i < DB_PATHS.length; i++) { try { db = JSON.parse(fs.readFileSync(DB_PATHS[i], 'utf8')); pi = i; break; } catch (e) {} }
 function flush() {
-  if (!dirty) return; dirty = false;
-  try { fs.writeFileSync(DB_FILE + '.tmp', JSON.stringify(db)); fs.renameSync(DB_FILE + '.tmp', DB_FILE); }
-  catch (e) { console.error('Не удалось сохранить статистику:', e.message); dirty = true; }
+  if (!dirty || diskOff) return; dirty = false;
+  while (pi < DB_PATHS.length) {
+    const f = DB_PATHS[pi];
+    try { fs.writeFileSync(f + '.tmp', JSON.stringify(db)); fs.renameSync(f + '.tmp', f); return; }
+    catch (e) { logOnce('Статистика: запись в ' + f + ' недоступна (' + (e.code || e.message) + '), пробую следующий путь'); pi++; }
+  }
+  diskOff = true;                                                  // запись на диск отключена: комнаты, WebSocket, админка и звёзды работают, данные живут в памяти
+  logOnce('Статистика: диск недоступен, данные хранятся только в памяти до перезапуска');
 }
 setInterval(flush, 3000);
 ['SIGTERM', 'SIGINT'].forEach(s => process.on(s, () => { flush(); process.exit(0); }));
@@ -281,3 +289,4 @@ wss.on('connection', ws => {
 });
 setInterval(() => wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; w.ping(); }), 20000);
 srv.listen(PORT, () => { console.log('BAYKO RACING: порт ' + PORT); setup(); });
+        
