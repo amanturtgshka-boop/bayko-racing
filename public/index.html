@@ -188,10 +188,10 @@ const TR={
  city:{sky:['#4a2f9c','#ff9a6b'],g:['#3a3f5c','#343852'],r:['#4a4e63','#444860'],rb:['#ffffff','#ee3333'],fog:'#a3589a',th:0,c:[[12,0],[8,.006],[6,0],[10,-.009],[12,0],[8,.011],[8,-.011],[10,0],[10,.008],[6,0]]},
  park:{sky:['#6cc4ff','#e8fbff'],g:['#3fae3f','#379a37'],r:['#6b6b6b','#626262'],rb:['#ffffff','#dd2222'],fog:'#d6f3ff',th:1,c:[[10,0],[10,-.007],[8,.01],[6,0],[12,.006],[10,-.012],[8,0],[8,.009],[8,.009],[10,0]]},
  neon:{sky:['#05001a','#4a0a8a'],g:['#120830','#190b40'],r:['#14142e','#1a1a3c'],rb:['#00ffff','#ff00ff'],fog:'#2a0a5a',th:2,c:[[8,0],[8,.01],[8,.01],[6,0],[10,-.012],[8,0],[6,.012],[6,-.012],[8,0],[10,-.008]]}};
-let scr='menu',ws,Q=[],me=0,room=null,trk='city',curK='city',solo=false,rtm,rt=0,ST=localST(),TOP=cachedTop();
+let rejoin='',wantRoom=0,scr='menu',ws,Q=[],me=0,room=null,trk='city',curK='city',solo=false,rtm,rt=0,ST=localST(),TOP=cachedTop();
 let T,S=[],N=1,mp=[],pos=0,v=0,px=0,vx=0,yaw=0,steer=0,done=false,racing=false,t0=0,rivals={},last=0,bgx=0,rank=1,fr=0,lastTx=0,raf,iv,PC=COL[0];
 const K={},cv=$('cv'),RX=cv.getContext('2d'),M=$('mm').getContext('2d');let X=RX;
-let MODE='ring',selMode='ring',FIN_D=1e12,dScore=0,combo=1,driftT=0,gapT=0,meOut=false,elimK=0,myK=0,n0=4,finSent=false,launchT=0,launchQ=1,over=0,boost=0,SMK=[],R3R,SC3R,CAM3R,U3R=false,RL=[],RPL=null,RR={},RBASE=null,spin=0,lean=0,ywS=0;
+let MODE='ring',selMode='ring',FIN_D=1e12,dScore=0,combo=1,driftT=0,gapT=0,meOut=false,elimK=0,myK=0,n0=4,finSent=false,launchT=0,launchQ=1,over=0,boost=0,SMK=[],R3R,SC3R,CAM3R,U3R=false,RL=[],RPL=null,RR={},RBASE=null,spin=0,lean=0,ywS=0,yv=0;
 
 function show(id){scr=id;if(id!=='race')K.l=K.r=K.gas=K.brake=0;document.querySelectorAll('.s').forEach(e=>e.classList.toggle('on',e.id===id));
  document.body.classList.toggle('nonav',!['menu','mode','top','prof','garage'].includes(id));if(id==='garage')garageOn();else garageOff();
@@ -206,11 +206,12 @@ const hi=()=>tx({t:'hi',initData:tg?tg.initData:'',gid,name:P.name,stars:P.stars
 function setCS(on){const e=$('cs');e.textContent=on?'● Онлайн':'● Нет связи с сервером, переподключаемся…';e.style.color=on?'#6dff6d':'#ff6a8a'}
 function openWS(){
  try{ws=new WebSocket(WSURL)}catch(e){setCS(false);rtm=setTimeout(openWS,3000);return}
- ws.onopen=()=>{rt=0;setCS(true);hi();Q.splice(0).forEach(f=>f())};
+ const w0=ws;ws.ct=setTimeout(()=>{if(w0.readyState===0)try{w0.close()}catch(e){}},6000);                  // зависшее подключение обрываем и пробуем снова
+ ws.onopen=()=>{clearTimeout(w0.ct);rt=0;setCS(true);hi();if(rejoin){tx({t:'join',code:rejoin,name:P.name});wantRoom=Date.now();rejoin=''}Q.splice(0).forEach(f=>f())};
  ws.onmessage=e=>{try{msg(JSON.parse(e.data))}catch(x){console.error(x)}};
- ws.onclose=()=>{setCS(false);
+ ws.onclose=()=>{if(ws!==w0)return;setCS(false);
   if(Q.length){Q=[];toast('Нет связи с сервером. Проверьте интернет и повторите.')}
-  if(room){toast('Соединение с комнатой потеряно');room=null;stop();show('menu');drawMenu()}
+  if(room){const was=scr==='lobby'?room.code:'';toast('Соединение потеряно'+(was?', возвращаемся в комнату…':''));room=null;stop();show('menu');drawMenu();if(was)rejoin=was}
   clearTimeout(rtm);rtm=setTimeout(openWS,Math.min(8000,500*Math.pow(2,rt++)))};
  ws.onerror=()=>{}}
 function conn(cb){if(ws&&ws.readyState===1)return cb();Q.push(cb);toast('Подключаемся к серверу…');if(!ws||ws.readyState>1){clearTimeout(rtm);openWS()}}
@@ -221,9 +222,9 @@ function msg(m){switch(m.t){
  case 'admin_res':ADS.unshift(m);ADS=ADS.slice(0,6);toast(m.msg||'');if(scr==='admin')drawAdmin();break;
  case 'stats':ST=mergeStats(m.s);setTop(m.top);drawProf();drawTop();break;
  case 'top':setTop(m.top);drawTop();break;
- case 'err':toast(m.m);break;
+ case 'err':wantRoom=0;toast(m.m);break;
  case 'room':room=m;
-  if(scr==='menu'||scr==='lobby'){show('lobby');drawLobby()}
+  if(['menu','mode','lobby'].includes(scr)||(wantRoom&&scr!=='race'&&scr!=='res')){wantRoom=0;show('lobby');drawLobby()}
   else if(scr==='race')for(const id in rivals)if(!m.players.some(p=>p.id==id)){delete rivals[id];toast('Игрок вышел из гонки')}
   break;
  case 'abort':stop();toast('Недостаточно игроков — отсчёт отменён');show('lobby');drawLobby();break;
@@ -262,9 +263,9 @@ document.querySelectorAll('#lt .t').forEach(b=>b.onclick=()=>room&&room.host===m
 $('nm').onchange=e=>{P.name=e.target.value.trim().slice(0,12)||P.name;e.target.value=P.name;save();hi();drawProf()};
 document.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{selMode=b.dataset.m;$('mt1').textContent=MN[selMode];$('md').textContent=MD[selMode];show('mode')});$('mback').onclick=()=>show('menu');
 $('play').onclick=()=>startRace(trk,true,selMode);
-$('cr').onclick=()=>conn(()=>tx({t:'create',name:P.name.slice(0,10)+MK+MODES.indexOf(selMode),track:trk}));
+$('cr').onclick=()=>{wantRoom=Date.now();conn(()=>tx({t:'create',name:P.name.slice(0,10)+MK+MODES.indexOf(selMode),track:trk}))};
 $('jt').onclick=()=>{const e=$('jr');e.style.display=e.style.display?'':'flex'};
-const join=c=>{c=String(c||'').trim().toUpperCase();if(c.length<4)return toast('Введите 4 буквы кода');conn(()=>tx({t:'join',code:c,name:P.name}))};
+const join=c=>{c=String(c||'').trim().toUpperCase();if(c.length<4)return toast('Введите 4 буквы кода');wantRoom=Date.now();conn(()=>tx({t:'join',code:c,name:P.name}))};
 $('jg').onclick=()=>join($('code').value);
 $('sn').onclick=()=>{P.snd=P.snd?0:1;save();drawMenu();snd()};
 $('au').onclick=()=>{P.auto=P.auto?0:1;save();drawMenu()};
@@ -367,7 +368,7 @@ function buildF1(col,up,tint){const T3=TH,g=new T3.Group(),M=(c,o)=>new T3.MeshS
  A(B(1.9,.05,.4),carb,0,.12,2.5);A(B(1.7,.03,.2),body,0,.2,2.6);                                                                          // переднее антикрыло
  A(B(1.2,.05,.45),carb,0,1.05,-1.6);A(B(1.2,.04,.3),body,0,1.2,-1.65);A(B(.06,.6,.06),carb,0,.8,-1.5);A(B(.2,.08,.04),tlm,0,.55,-1.5);    // заднее антикрыло
  if(up.susp)A(new T3.CylinderGeometry(.06,.06,.25,12),M(up.susp>1?0xffd23f:0xd0d4de,{metalness:1,roughness:.2}),0,.5,-2.05,m=>m.rotation.x=Math.PI/2);
- if(up.eng){A(new T3.PlaneGeometry(1.9,3.4),new T3.MeshBasicMaterial({color:0xe8f1ff,transparent:true,opacity:.14+.1*up.eng,side:T3.DoubleSide}),0,.03,0,m=>m.rotation.x=-Math.PI/2);
+ if(up.eng){for(const s of[-1,1])A(B(.04,.03,2.4),M(0x4aa8ff,{emissive:0x4aa8ff,emissiveIntensity:.9}),s*.8,.09,.1);
   for(const s of[-1,1])A(B(.04,.1,.4),M(0xcfe6ff,{emissive:0xcfe6ff,emissiveIntensity:1.2}),s*.89,.4,.1)}
  for(const sx of[-1,1])for(const sz of[-1,1]){A(B(.6,.04,.06),carb,sx*.6,.33,sz*1.45);
   const wg=new T3.Group(),wi=new T3.Group();wi.name='whl';wg.add(wi);wi.add(new T3.Mesh(new T3.CylinderGeometry(R,R,tw,28),rub));
@@ -438,7 +439,7 @@ function build3(id,col,up,tint){if(id===5)return buildF1(col,up,tint);const T3=T
  if(up.susp||id>0){const gc_=up.susp>1?0xffd23f:0xd0d4de;for(const x of id==2?[-.55,-.35,.35,.55]:[-.4,.4])P3(new T3.CylinderGeometry(.06,.06,.25,12),M(gc_,{metalness:1,roughness:.2}),x,D.cl+.05,-L2-.04,m=>m.rotation.x=Math.PI/2)}
  if(up.eng){P3(S(.32,.05,.5),dark,0,.735,L2-.9);if(up.eng>1)for(const s of[-1,1])P3(B(.04,.1,.35),dark,s*(w2+.04),.5,D.wz+.55);
   if(up.eng>2)P3(new T3.CylinderGeometry(.13,.13,.04,20),M(0xcfe6ff,{emissive:0xcfe6ff,emissiveIntensity:1.3}),0,.745,L2-1.3);
-  P3(new T3.PlaneGeometry(D.w*1.3,D.L*1.15),new T3.MeshBasicMaterial({color:0xe8f1ff,transparent:true,opacity:.16+.1*up.eng,side:T3.DoubleSide}),0,.03,0,m=>m.rotation.x=-Math.PI/2,g)}   // подсветка днища
+  for(const s of[-1,1])P3(B(.04,.03,D.L*.7),M(0x4aa8ff,{emissive:0x4aa8ff,emissiveIntensity:.9}),s*(w2-.12),.09,0)}   // подсветка днища
  for(const s of[-1,1]){const sx=s*(w2+.046);                                                                         // рельеф: линия характера, стыки и ручки дверей, молдинги, обводка арок, ПТФ
   P3(B(.012,.014,D.L*.78),dark,sx,D.belt-.13,0);
   for(const zz of[D.f0-.1,(D.f0+D.r0)/2,D.r0+.18])P3(B(.012,.46,.012),dark,sx,D.belt-.28,zz);
@@ -489,7 +490,7 @@ function modeHud(now){const el=racing?now-t0:0;let lap,ps,tm=fmt(el);
  else if(MODE==='drift'){lap='#'+rank;ps='★ '+Math.floor(dScore)+' ×'+combo;tm=fmt(Math.max(0,60000-el))}
  else{lap='живы '+aliveCount();ps=meOut?'ВЫБЫЛ':'⏱ '+Math.max(0,Math.ceil(15-(el/1000)%15))+' с'}
  $('lap').textContent=lap;$('pos').textContent=ps;if(racing&&!done)$('tm').textContent=tm}
-function resetMode(){dScore=0;combo=1;driftT=0;gapT=0;meOut=false;elimK=0;myK=0;finSent=false;launchT=0;launchQ=1;over=0;boost=0;gear=1;rpm=.2;lrpm=.2;cut=0;flameT=0;SMK.length=0;lean=0;spin=0;ywS=0;
+function resetMode(){dScore=0;combo=1;driftT=0;gapT=0;meOut=false;elimK=0;myK=0;finSent=false;launchT=0;launchQ=1;over=0;boost=0;gear=1;rpm=.2;lrpm=.2;cut=0;flameT=0;SMK.length=0;lean=0;spin=0;ywS=0;yv=0;
  n0=room&&!solo?room.players.length:4;
  if(MODE==='elim'&&solo)for(let i=1;i<=3;i++)rivals['b'+i]={id:'b'+i,bot:1,name:'Бот '+i,ci:i,d:0,rd:0,x:[-.3,.3,0][i-1],v:0,ts:performance.now()};
  $('bs').style.display=MODE==='drag'?'flex':'none';$('bl').style.display=$('br').style.display=MODE==='drag'?'none':'flex';$('tg').textContent=''}
@@ -541,9 +542,9 @@ function cShadow(x,y,w,yw,u){const s=w/1.9,T=Math.sin(TILT),hl=(u.hl||2)*s,sw=(u
  el(x,cy,sw*1.4,hl*T*1.15,.22);el(x,cy,sw*1.05,hl*T*.95,.4);
  for(const sx of[-1,1])for(const sz of[-1,1])el(x+sx*sw*.9*cs-sz*wz*sn*.9,cy+sz*wz*T,.3*s,.5*s*T+1,.6)}                                      // тёмные пятна под колёсами
 function render3r(W,H){const c=$('r3');if(!RPL)return;if(c.width!==W||c.height!==H){R3R.setSize(W,H,false);CAM3R.right=W;CAM3R.top=H;CAM3R.updateProjectionMatrix()}
- c.style.display='block';spin+=v*.014;const tgt=Math.max(-.08,Math.min(.08,steer*.05+vx*.03));lean=MODE==='drift'?lean+(tgt-lean)*.2:tgt;                       // крен, вращение колёс
+ c.style.display='block';spin+=v*.014;                       // крен, вращение колёс
  for(const k in RR)RR[k].h.visible=false;
- const ywT=Math.max(-.6,Math.min(.6,yaw*.8+(MODE==='drift'?vx*.15:0)));ywS=MODE==='drift'?ywS+(ywT-ywS)*.2:ywT;      // угол корпуса: руль + боковой снос (в дрифте), сглаженно
+ ywS=Math.max(-.6,Math.min(.6,yv*.8+(MODE==='drift'?vx*.15:0)));
  cShadow(W/2,H*.77,W*.26,ywS,RPL.m.userData);put3(RPL,W/2,H*.77,W*.26,300,ywS,lean,spin,flameT>0,K.brake&&!done);
   const tn_=performance.now();
  for(const e of RL){const o=rv3(e.r),r=e.r;r.sp=(r.sp||0)+r.v*.014;
@@ -671,7 +672,8 @@ function update(dt,now){sane();flash=Math.max(0,flash-dt);
  v=Math.max(0,Math.min(MAXV,v));
  const tg_=can&&MODE!=='drag'?(K.r?1:0)-(K.l?1:0):0;const hard=MODE!=='drift';                                                          // жёсткое руление везде, кроме дрифт-битвы
  if(hard)steer=tg_;else{steer+=(tg_-steer)*Math.min(1,(tg_?9*RESP:6)*dt);if(!tg_&&Math.abs(steer)<.02)steer=0}
- if(hard)yaw=steer*.5;else yaw+=(steer*.5-yaw)*Math.min(1,7*dt);                                // корпус плавно доворачивается и возвращается
+ if(hard)yaw=steer*.5;else yaw+=(steer*.5-yaw)*Math.min(1,7*dt);
+ yv+=(yaw-yv)*(1-Math.exp(-(hard?18:10)*dt));lean+=(Math.max(-.08,Math.min(.08,steer*.05+vx*.03))-lean)*(1-Math.exp(-14*dt));   // визуальный угол и крен: отклик по dt, возврат к прямому курсу плавный                                // корпус плавно доворачивается и возвращается
  const f=Math.min(1,v/8),lat=Math.max(-6,Math.min(6,seg*v*v*.3)),slide=v>22&&Math.abs(seg)*v*v>5*GRIP*(DRFT?.6:1)?.5:1;         // на скорости в крутом повороте руль слабеет
  if(hard){vx=tg_*Math.min(1,v/1.5)*2*GRIP;px-=seg*v*v*.09*dt}                         // кнопка зажата: постоянная боковая скорость; отпущена: vx=0 сразу (кривизна лишь слегка сносит по дуге)
  else vx+=(yaw*11*f*slide*GRIP-lat-vx*(2.6*(1+.15*(GRIP-1))-(DRFT?.9:0)+(off?2:0)))*dt;                // руль − центробежная − сцепление
@@ -798,7 +800,7 @@ function draw(){sane();if(cv.width<4)resize();RL.length=0;
   for(let i=0;i<16;i++){const a=i*.39+(fr%3)*.05,c=Math.cos(a),s=Math.sin(a);if(Math.abs(c)<.5)continue;X.moveTo(W/2+c*W*.35,hz+s*H*.3);X.lineTo(W/2+c*W*.6,hz+s*H*.55)}X.stroke()}
  for(const q of SMK){X.fillStyle='rgba(225,225,230,'+q.a.toFixed(2)+')';X.beginPath();X.arc(q.x,q.y,q.r,0,7);X.fill()}
  if(flash>0){X.strokeStyle='#ffe135';X.lineWidth=4;X.beginPath();X.arc(W/2,H*.72,W*.15*(1.3-flash),0,7);X.stroke()}
- if(U3R){try{render3r(W,H)}catch(e){console.error(e);U3R=false;$('r3').style.display='none'}}else drawCar(W/2,H*.8,W*.26,PC,yaw,K.brake&&!done,(K.gas||P.auto)&&!done,TNV())}
+ if(U3R){try{render3r(W,H)}catch(e){console.error(e);U3R=false;$('r3').style.display='none'}}else drawCar(W/2,H*.8,W*.26,PC,yv,K.brake&&!done,(K.gas||P.auto)&&!done,TNV())}
 
 // ---------- старт ----------
 build('city');drawMenu();drawProf();drawTop();openWS();setInterval(()=>tx({t:'p'}),25000);
