@@ -289,4 +289,3 @@ wss.on('connection', ws => {
 });
 setInterval(() => wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; w.ping(); }), 20000);
 srv.listen(PORT, () => { console.log('BAYKO RACING: порт ' + PORT); setup(); });
-        
