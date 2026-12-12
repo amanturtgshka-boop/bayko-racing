@@ -9,7 +9,8 @@ const SECRET = process.env.WEBHOOK_SECRET || 'bayko-' + crypto.createHash('sha25
 const DB_PATHS = [...new Set([process.env.DATA_DIR && path.join(process.env.DATA_DIR, 'stats.json'), path.join(os.tmpdir(), 'stats.json')].filter(Boolean))];
 let diskOff = false, lastLog = 0, pi = 0;
 const logOnce = msg => { const n = Date.now(); if (n - lastLog > 60000) { lastLog = n; console.error(msg); } };   // не чаще раза в минуту
-const TRACKS = ['city', 'park', 'neon'];
+const TRACKS = ['city', 'park', 'neon', 'canyon', 'coast', 'night_highway'];
+const RATE = 30;                                                 // 1 Telegram Star = 30 игровых звёзд
 const ADMIN_PIN = String(process.env.ADMIN_PIN || '7777');     // PIN админ-панели (проверяется на сервере)
 
 // ---------- статистика (файл, атомарная запись) ----------
@@ -50,9 +51,33 @@ function auth(initData) {
 const api = (m, b) => fetch('https://api.telegram.org/bot' + BOT + '/' + m, {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b)
 }).then(r => r.json()).catch(e => ({ ok: false, description: e.message }));
+// Оплата Telegram Stars: pre_checkout_query -> successful_payment. Зачисление идемпотентно (по telegram_payment_charge_id).
+function creditPayment(sp) {
+  let pl; try { pl = JSON.parse(sp.invoice_payload); } catch (e) { return; }
+  if (!pl || sp.currency !== 'XTR' || !db[pl.u]) return;
+  const r = db[pl.u], cid = String(sp.telegram_payment_charge_id || ''), n = Math.floor(+sp.total_amount);
+  if (!cid || !Number.isFinite(n) || n < 1) return;
+  r.charges = r.charges || {};
+  if (r.charges[cid]) return;                                     // повторная доставка webhook: не начисляем второй раз
+  r.charges[cid] = Date.now();
+  const keys = Object.keys(r.charges); if (keys.length > 200) delete r.charges[keys[0]];
+  const gs = n * RATE; r.pay = Array.isArray(r.pay) ? r.pay : [];
+  let p = r.pay.find(x => x.id === pl.id);
+  if (!p) { p = { id: pl.id || cid, ts: Date.now(), xtr: n, gs }; r.pay.push(p); }
+  p.st = 'paid'; p.xtr = n; p.gs = gs; r.pay = r.pay.slice(-40);
+  pushGrant(pl.u, { id: 'pay' + crypto.createHash('sha1').update(cid).digest('hex').slice(0, 12), n: gs });
+  online(pl.u).forEach(sendStats);
+}
 function onUpdate(u) {
-  const m = u.message;
-  if (m && m.text && /^\/start/.test(m.text)) {
+  if (u.pre_checkout_query) {
+    const q = u.pre_checkout_query; let ok = false;
+    try { const pl = JSON.parse(q.invoice_payload); ok = q.currency === 'XTR' && q.total_amount >= 10 && !!db[pl.u] && !db[pl.u].banned; } catch (e) {}
+    api('answerPreCheckoutQuery', ok ? { pre_checkout_query_id: q.id, ok: true } : { pre_checkout_query_id: q.id, ok: false, error_message: 'Платёж недоступен' });
+    return;
+  }
+  const m = u.message; if (!m) return;
+  if (m.successful_payment) { creditPayment(m.successful_payment); return; }
+  if (m.text && /^\/start/.test(m.text)) {
     api('sendMessage', {
       chat_id: m.chat.id,
       text: '🏁 BAYKO RACING — гонки на картах с друзьями. Нажмите «Играть», создайте комнату и отправьте код друзьям.',
@@ -62,7 +87,7 @@ function onUpdate(u) {
 }
 async function setup() {
   if (!BOT) return console.log('BOT_TOKEN не задан: webhook не настроен, игра работает без бота.');
-  console.log('setWebhook:', JSON.stringify(await api('setWebhook', { url: PUBLIC_URL + '/webhook', secret_token: SECRET, allowed_updates: ['message'] })));
+  console.log('setWebhook:', JSON.stringify(await api('setWebhook', { url: PUBLIC_URL + '/webhook', secret_token: SECRET, allowed_updates: ['message', 'pre_checkout_query'] })));
   console.log('menuButton:', JSON.stringify(await api('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Играть', web_app: { url: PUBLIC_URL } } })));
   await api('setMyCommands', { commands: [{ command: 'start', description: 'Запустить игру' }] });
 }
@@ -90,7 +115,8 @@ const rooms = new Map();
 let nid = 1;
 const send = (ws, m) => ws.readyState === 1 && ws.send(JSON.stringify(m));
 const all = (r, m, except) => r.players.forEach(p => p.ws !== except && send(p.ws, m));
-const sendStats = ws => ws.uid && send(ws, { t: 'stats', s: { ...rec(ws.uid), id: ws.uid }, top: top() });
+const stripS = (r, id) => { const o = { ...r, id }; delete o.inbox; delete o.charges; return o; };
+const sendStats = ws => ws.uid && send(ws, { t: 'stats', s: stripS(rec(ws.uid), ws.uid), top: top() });
 const push = r => all(r, {
   t: 'room', code: r.code, host: r.host, track: r.track, state: r.state,
   players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, ready: p.ready }))
@@ -160,7 +186,7 @@ const online = uid => [...wss.clients].filter(w => w.readyState === 1 && w.uid =
 function deliver(ws) {
   const r = ws.uid && db[ws.uid];
   if (!r || !Array.isArray(r.inbox) || !r.inbox.length) return;
-  send(ws, { t: 'grants', list: r.inbox.map(g => ({ id: g.id, n: g.n })) });
+  send(ws, { t: 'grants', list: r.inbox.map(g => ({ id: g.id, n: g.n | 0, op: g.op, car: g.car })) });
 }
 function pinOK(ws, pin) {
   const now = Date.now();
@@ -183,11 +209,28 @@ function resolveTarget(t) {
 function adminPlayers() {
   const rows = new Map();
   wss.clients.forEach(w => { if (w.readyState === 1 && w.uid) rows.set(w.uid, { id: w.uid, name: w.nm || (db[w.uid] && db[w.uid].name) || 'Racer', online: true, room: w.room ? w.room.code : null }); });
-  Object.entries(db).forEach(([id, r]) => { if (!rows.has(id) && (r.races > 0 || (r.inbox && r.inbox.length))) rows.set(id, { id, name: r.name, online: false, room: null }); });
-  return [...rows.values()].map(x => Object.assign(x, {
-    stars: db[x.id] ? db[x.id].stars | 0 : 0,
-    queued: db[x.id] && db[x.id].inbox ? db[x.id].inbox.reduce((a, g) => a + g.n, 0) : 0
-  })).sort((a, b) => (b.online - a.online) || (b.queued - a.queued)).slice(0, 80);
+  Object.entries(db).forEach(([id, r]) => { if (!rows.has(id) && (r.races > 0 || (r.inbox && r.inbox.length) || r.banned)) rows.set(id, { id, name: r.name, online: false, room: null }); });
+  return [...rows.values()].map(x => {
+    const r = db[x.id] || {};
+    return Object.assign(x, { stars: r.stars | 0, queued: (r.inbox || []).reduce((a, g) => a + (g.n | 0), 0), cars: Array.isArray(r.cars) && r.cars.length ? r.cars : [0], banned: !!r.banned });
+  }).sort((a, b) => (b.online - a.online) || (b.queued - a.queued)).slice(0, 80);
+}
+function pushGrant(uid, g) {                                       // положить начисление/операцию в очередь игрока и сразу доставить, если он онлайн
+  const r = rec(uid); r.inbox = Array.isArray(r.inbox) ? r.inbox : [];
+  r.inbox.push(Object.assign({ id: crypto.randomBytes(6).toString('hex'), ts: Date.now() }, g));
+  if (r.inbox.length > 200) r.inbox.shift();
+  dirty = true; flush();
+  const c = online(uid); c.forEach(deliver); return c.length;
+}
+function adminTarget(ws, m) {
+  if (!pinOK(ws, m.pin)) { send(ws, { t: 'admin_res', ok: false, msg: 'Неверный PIN (или слишком много попыток)' }); return null; }
+  const tg = resolveTarget(m.target);
+  if (!tg) { send(ws, { t: 'admin_res', ok: false, msg: 'Игрок не найден. Введите точный ник или ID вида tg123456.' }); return null; }
+  return tg;
+}
+function adminDone(ws, tg, extra) {
+  send(ws, Object.assign({ t: 'admin_res', ok: true, id: tg.id, name: rec(tg.id).name }, extra));
+  send(ws, { t: 'admin_players', list: adminPlayers() });
 }
 
 wss.on('connection', ws => {
@@ -203,11 +246,19 @@ wss.on('connection', ws => {
         ws.nm = String(m.name || (a && a.name) || 'Racer').slice(0, 12);
         const rr = rec(ws.uid, ws.nm);
         if (Number.isFinite(+m.stars)) rr.stars = Math.max(0, Math.min(1e9, Math.floor(+m.stars)));
-        dirty = true; sendStats(ws); deliver(ws); break;
+        if (Array.isArray(m.cars)) rr.cars = m.cars.filter(x => Number.isInteger(x) && x >= 0 && x < 6).slice(0, 6);
+        dirty = true; sendStats(ws); deliver(ws);
+        if (rr.banned) send(ws, { t: 'banned', reason: rr.banReason || '' });
+        break;
       }
       case 'top': send(ws, { t: 'top', top: top() }); break;
       case 'bal':                                                    // снимок баланса Stars (со слов клиента) для учёта на сервере
-        if (ws.uid) { const v = Math.floor(+m.stars); if (Number.isFinite(v)) { rec(ws.uid).stars = Math.max(0, Math.min(1e9, v)); dirty = true; } }
+        if (ws.uid) {
+          const v = Math.floor(+m.stars), rr = rec(ws.uid);
+          if (Number.isFinite(v)) rr.stars = Math.max(0, Math.min(1e9, v));
+          if (Array.isArray(m.cars)) rr.cars = m.cars.filter(x => Number.isInteger(x) && x >= 0 && x < 6).slice(0, 6);
+          dirty = true;
+        }
         break;
       case 'gack':                                                   // клиент подтвердил получение начислений: убираем из очереди
         if (ws.uid && db[ws.uid] && Array.isArray(m.ids)) {
@@ -218,23 +269,58 @@ wss.on('connection', ws => {
       case 'ap':                                                     // админ: список игроков
         if (!pinOK(ws, m.pin)) return send(ws, { t: 'admin_res', ok: false, msg: 'Неверный PIN' });
         send(ws, { t: 'admin_players', list: adminPlayers() }); break;
-      case 'ag': {                                                   // админ: начислить звёзды игроку
-        if (!pinOK(ws, m.pin)) return send(ws, { t: 'admin_res', ok: false, msg: 'Неверный PIN (или слишком много попыток)' });
+      case 'ag': {                                                   // админ: начислить (+) или списать (−) звёзды
+        const tg = adminTarget(ws, m); if (!tg) break;
         const n = Math.floor(+m.amount);
-        if (!Number.isFinite(n) || n < 1 || n > 100000) return send(ws, { t: 'admin_res', ok: false, msg: 'Сумма: целое число от 1 до 100000' });
-        const tg = resolveTarget(m.target);
-        if (!tg) return send(ws, { t: 'admin_res', ok: false, msg: 'Игрок не найден. Введите точный ник или ID вида tg123456.' });
-        const r1 = rec(tg.id, tg.name || undefined);
-        r1.inbox = Array.isArray(r1.inbox) ? r1.inbox : [];
-        r1.inbox.push({ id: crypto.randomBytes(6).toString('hex'), n, ts: Date.now() });
-        if (r1.inbox.length > 200) r1.inbox.shift();
-        dirty = true; flush();
-        const conns = online(tg.id); conns.forEach(deliver);
-        send(ws, { t: 'admin_res', ok: true, status: conns.length ? 'sent' : 'queued', id: tg.id, name: r1.name, amount: n,
-          msg: conns.length ? 'Зачислено сразу: игрок онлайн' : 'В очереди: применится, когда игрок зайдёт в игру' });
-        send(ws, { t: 'admin_players', list: adminPlayers() });
+        if (!Number.isFinite(n) || n === 0 || Math.abs(n) > 100000) { send(ws, { t: 'admin_res', ok: false, msg: 'Сумма: целое число от 1 до 100000' }); break; }
+        const live = pushGrant(tg.id, { n });
+        adminDone(ws, tg, { status: live ? 'sent' : 'queued', amount: n,
+          msg: live ? (n > 0 ? 'Зачислено сразу: игрок онлайн' : 'Списано сразу: игрок онлайн') : 'В очереди: применится, когда игрок зайдёт в игру' });
         break;
       }
+      case 'acar': {                                                 // админ: выдать / забрать машину
+        const tg = adminTarget(ws, m); if (!tg) break;
+        const car = Math.floor(+m.car), give = m.op === 'give';
+        if (!Number.isInteger(car) || car < 0 || car > 5) { send(ws, { t: 'admin_res', ok: false, msg: 'Неверная машина' }); break; }
+        const live = pushGrant(tg.id, { n: 0, op: give ? 'car+' : 'car-', car }), r2 = rec(tg.id);
+        r2.cars = Array.isArray(r2.cars) && r2.cars.length ? r2.cars.slice() : [0];
+        if (give) { if (!r2.cars.includes(car)) r2.cars.push(car); } else { r2.cars = r2.cars.filter(c => c !== car); if (!r2.cars.length) r2.cars = [0]; }   // всегда остаётся базовая машина
+        dirty = true;
+        adminDone(ws, tg, { status: live ? 'sent' : 'queued', msg: (give ? 'Машина выдана' : 'Машина забрана') + (live ? ': игрок онлайн' : ': в очереди до входа игрока') });
+        break;
+      }
+      case 'aban': {                                                 // админ: бан / разбан
+        const tg = adminTarget(ws, m); if (!tg) break;
+        const r3 = rec(tg.id), ban = !!m.ban;
+        r3.banned = ban ? 1 : 0; r3.banReason = ban ? String(m.reason || '').slice(0, 60) : ''; dirty = true; flush();
+        online(tg.id).forEach(w => { if (ban) { send(w, { t: 'banned', reason: r3.banReason }); leave(w); } else send(w, { t: 'unbanned' }); sendStats(w); });
+        adminDone(ws, tg, { status: 'sent', msg: ban ? 'Игрок забанен' : 'Игрок разбанен' });
+        break;
+      }
+      case 'inv': {                                                  // счёт на оплату Telegram Stars
+        if (!ws.uid) break;
+        const r4 = rec(ws.uid);
+        if (r4.banned) return send(ws, { t: 'invoice', ok: false, msg: 'Аккаунт заблокирован' });
+        if (!BOT) return send(ws, { t: 'invoice', ok: false, msg: 'Оплата пока не настроена: на сервере не задан BOT_TOKEN' });
+        const n = Math.floor(+m.stars);
+        if (!Number.isFinite(n) || n < 10 || n > 10000) return send(ws, { t: 'invoice', ok: false, msg: 'Количество: от 10 до 10000 Telegram Stars' });
+        if (ws.lastInv && Date.now() - ws.lastInv < 3000) return send(ws, { t: 'invoice', ok: false, msg: 'Подождите пару секунд' });
+        ws.lastInv = Date.now();
+        const id = crypto.randomBytes(5).toString('hex');
+        api('createInvoiceLink', { title: 'Игровые звёзды', description: n + ' Telegram Stars = ' + n * RATE + ' игровых звёзд BAYKO RACING',
+          payload: JSON.stringify({ u: ws.uid, id, n }), currency: 'XTR', prices: [{ label: 'Игровые звёзды', amount: n }] }).then(res => {
+          if (res && res.ok && res.result) {
+            r4.pay = (Array.isArray(r4.pay) ? r4.pay : []).concat([{ id, ts: Date.now(), xtr: n, gs: n * RATE, st: 'pending' }]).slice(-40);
+            dirty = true; flush(); send(ws, { t: 'invoice', ok: true, link: res.result, id }); sendStats(ws);
+          } else send(ws, { t: 'invoice', ok: false, msg: 'Не удалось создать счёт: ' + ((res && res.description) || 'ошибка Telegram') });
+        });
+        break;
+      }
+      case 'invx':
+        if (ws.uid && db[ws.uid] && Array.isArray(db[ws.uid].pay)) {
+          const p = db[ws.uid].pay.find(x => x.id === String(m.id));
+          if (p && p.st === 'pending') { p.st = m.st === 'failed' ? 'failed' : 'cancelled'; dirty = true; sendStats(ws); }
+        } break;
       case 'solo':
         if (ws.uid && TRACKS.includes(m.track) && +m.time > 5000) {
           const s = rec(ws.uid); s.races++; s.finishes++;
@@ -243,6 +329,7 @@ wss.on('connection', ws => {
         } break;
       case 'create': case 'join': {
         if (!ws.uid) { ws.uid = 'g' + ws.id; ws.nm = nm; }
+        if (db[ws.uid] && db[ws.uid].banned) return send(ws, { t: 'banned', reason: db[ws.uid].banReason || '' });   // забаненным вход в комнаты закрыт
         if (r) leave(ws);
         let R;
         if (m.t === 'create') {
