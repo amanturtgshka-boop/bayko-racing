@@ -356,9 +356,9 @@ const CARS=[{n:'Хэтчбек BK-1',p:0,kmh:135,acc:1,grip:1,col:0,d:'Комп�
  {n:'ВК-DRIFT',p:350,kmh:150,acc:1.1,grip:1.25,col:3,dr:1,d:'Дрифт-кар: широкие арки, низкий обвес, лёгкий занос'},
  {n:'ВК-SUPER',p:750,kmh:175,acc:1.28,grip:1.25,col:5,d:'Среднемоторный суперкар с аэрообвесом'},
  {n:'ВК-F1',p:1500,kmh:200,acc:1.45,grip:1.45,col:2,d:'Болид с открытыми колёсами и антикрыльями'},
- {n:'BK-NOVA',p:3000,kmh:230,acc:1.6,grip:1.5,col:3,d:'Клиновидный гиперкар: световые ленты, турбо-воздухозаборники, колёса на земле'},
- {n:'BK-ORBIT',p:5000,kmh:260,acc:1.8,grip:1.55,col:4,d:'Широкий гиперкар: плазменные LED, боковые лезвия, ионные сопла'},
- {n:'BK-HYPERION',p:8000,kmh:300,acc:2.05,grip:1.65,col:1,d:'Агрессивный клин: турбины на крыше, спинной плавник, диффузор'}];
+ {n:'BK-NOVA',p:3000,kmh:230,acc:1.6,grip:1.5,col:3,d:'Плавный футуристичный фастбек: бабл-кабина, капли-фары, голубые ленты'},
+ {n:'BK-ORBIT',p:5000,kmh:260,acc:1.8,grip:1.55,col:4,d:'Угловатый гиперкар: ступенчатый капот, плазменные LED, боковые лезвия, высокое антикрыло'},
+ {n:'BK-HYPERION',p:8000,kmh:300,acc:2.05,grip:1.65,col:1,d:'Острый клин: низкий нос, косые фары, турбины, плавник и светящийся диффузор'}];
 const DS={eng:'+15 км/ч за уровень',tire:'сцепление, +3 км/ч',susp:'разгон и отклик'},IC={eng:'⚙️',tire:'🛞',susp:'🔩'};
 let gmode='show',pcar=0,use3=false,thTried=false,TH=null,thS=0,q3=[],R3,SC3,CAM3,POD,PL,RING,CARG,cur3='',l3=0,graf=0,gt=0;
 const TNV=()=>Object.assign({car:P.car|0,tint:P.tint|0},P.up);
@@ -450,6 +450,13 @@ function buildF1(col,up,tint){const T3=TH,g=new T3.Group(),M=(c,o)=>new T3.MeshS
  const fm=new T3.Mesh(new T3.ConeGeometry(.09,.5,8),M(0xffa020,{emissive:0xff8a10,emissiveIntensity:2}));fm.name='flm';fm.visible=false;fm.rotation.x=-Math.PI/2;fm.position.set(0,.5,-2.35);g.add(fm);
  A(new T3.CircleGeometry(1,24),new T3.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22}),0,.012,0,m=>{m.name='shd';m.rotation.x=-Math.PI/2;m.scale.set(1.3,2.6,1)});
  g.userData.hl=2.4;g.userData.sw=1.1;g.userData.wz=1.45;return g}
+function LOW6(id,D){const L=D.L/2,c=D.cl;                                  // боковые профили кузова трёх гиперкаров
+ if(id==6)return[['m',-L+.2,c],['q',-L,c,-L,c+.2],['l',-L,.56],['q',-L+.1,.63,-L+.6,.63],['l',-.4,.6],['q',1,.58,L-.5,.42],['q',L-.1,.34,L,.26],['l',L,c+.04],['q',L,c,L-.2,c]];     // NOVA: плавный фастбек
+ if(id==7)return[['m',-L+.1,c],['l',-L,c],['l',-L,.72],['l',-L+.9,.74],['l',.5,.58],['l',.9,.5],['l',L-.5,.5],['l',L-.15,.34],['l',L,.3],['l',L,c+.04],['l',L-.1,c]];                    // ORBIT: угловатый ступенчатый
+ return[['m',-L+.1,c],['l',-L,c],['l',-L,.6],['l',-.5,.66],['l',L-.9,.36],['l',L,.24],['l',L,c+.02],['l',L-.15,c]]}                                                                // HYPERION: острый клин
+function CAB6(id){if(id==6)return[['m',-1.5,.62],['q',-.85,1.06,-.1,1.03],['l',.35,1],['q',1,.97,1.45,.5]];
+ if(id==7)return[['m',-.7,.69],['l',-.4,1],['l',.7,1],['l',1.25,.5]];
+ return[['m',-.1,.57],['l',.35,.97],['l',.9,.99],['l',1.45,.38]]}
 function build3(id,col,up,tint){if(id===5)return buildF1(col,up,tint);const T3=TH,g=new T3.Group(),bg=new T3.Group(),
  M=(c,o)=>new T3.MeshStandardMaterial(Object.assign({color:c,metalness:.5,roughness:.35},o)),
  body=new T3.MeshPhysicalMaterial({color:col,map:tx3().flake,metalness:.15,roughness:.38,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:.45}),
@@ -464,18 +471,18 @@ function build3(id,col,up,tint){if(id===5)return buildF1(col,up,tint);const T3=T
   {L:4.4,w:1.96,cw:1.62,R:.35,cl:.24,belt:.68,hood:.56,rf:1.17,r0:-.7,f0:.95,rA:-.3,rB:.3,wz:1.45},
   {L:4.3,w:2.0,cw:1.6,R:.35,cl:.2,belt:.64,hood:.54,rf:1.14,r0:-.65,f0:.95,rA:-.25,rB:.3,wz:1.42},
   {L:4.5,w:2.05,cw:1.65,R:.36,cl:.2,belt:.6,hood:.48,rf:1.06,r0:-.1,f0:1.35,rA:.25,rB:.75,wz:1.5},
-  {L:4.6,w:2.0,cw:1.5,R:.36,cl:.17,belt:.58,hood:.4,rf:1.02,r0:-.5,f0:1.5,rA:.2,rB:.8,wz:1.5},
-  {L:4.7,w:2.1,cw:1.45,R:.37,cl:.16,belt:.56,hood:.38,rf:.98,r0:-.3,f0:1.55,rA:.3,rB:.85,wz:1.55},
-  {L:4.9,w:2.15,cw:1.4,R:.38,cl:.15,belt:.55,hood:.34,rf:.95,r0:-.2,f0:1.7,rA:.4,rB:.9,wz:1.6}][id]||{L:3.5,w:1.72,cw:1.5,R:.33,cl:.27,belt:.76,hood:.66,rf:1.34,r0:-1.0,f0:.78,rA:-.8,rB:.3,wz:1.0},
+  {L:4.6,w:2.0,cw:1.5,R:.36,cl:.17,belt:.62,hood:.34,rf:1.0,r0:-1.5,f0:1.45,rA:-.1,rB:.35,wz:1.5,fb:.5},
+  {L:4.7,w:2.15,cw:1.45,R:.37,cl:.16,belt:.69,hood:.36,rf:1.0,r0:-.7,f0:1.25,rA:-.4,rB:.7,wz:1.55,fb:.5},
+  {L:4.9,w:2.1,cw:1.35,R:.38,cl:.15,belt:.57,hood:.28,rf:.98,r0:-.1,f0:1.45,rA:.35,rB:.9,wz:1.6,fb:.38}][id]||{L:3.5,w:1.72,cw:1.5,R:.33,cl:.27,belt:.76,hood:.66,rf:1.34,r0:-1.0,f0:.78,rA:-.8,rB:.3,wz:1.0},
  L2=D.L/2,w2=D.w/2,tw=.3+.08*up.tire+(id==2?.06:0),rimC=[0xb8bcc6,0xf2f4f8,0xd4a64a][up.tire|0],rimM=M(rimC,{emissive:up.tire?rimC:0,emissiveIntensity:.35,metalness:.95,roughness:.2}),rimD=M(0x2a2d38,{metalness:.8,roughness:.4});
  body.name='body';tlm.name='tail';
  // плавный профиль кузова: задний свес, линия пояса, капот, носовой скос
- EX([['m',-L2+.12,D.cl],['q',-L2,D.cl,-L2,D.cl+.14],['l',-L2,D.belt-.08],['q',-L2,D.belt,-L2+.2,D.belt],['l',L2-1.15,D.belt],['q',L2-.45,D.belt-.01,L2-.1,D.hood],['q',L2,D.hood-.08,L2,D.hood-.24],['l',L2,D.cl+.1],['q',L2,D.cl,L2-.14,D.cl]],D.w,body,.04);
- const cab=k=>[['m',D.r0+k,D.belt],['q',D.r0+k+.1,D.rf-k,D.rA+k,D.rf-k],['l',D.rB-k,D.rf-k],['q',D.f0-k-.2,D.rf-k-.02,D.f0-k,D.belt]];
+ EX(id>=6?LOW6(id,D):[['m',-L2+.12,D.cl],['q',-L2,D.cl,-L2,D.cl+.14],['l',-L2,D.belt-.08],['q',-L2,D.belt,-L2+.2,D.belt],['l',L2-1.15,D.belt],['q',L2-.45,D.belt-.01,L2-.1,D.hood],['q',L2,D.hood-.08,L2,D.hood-.24],['l',L2,D.cl+.1],['q',L2,D.cl,L2-.14,D.cl]],D.w,body,.04);
+ const cab=k=>id>=6?CAB6(id):[['m',D.r0+k,D.belt],['q',D.r0+k+.1,D.rf-k,D.rA+k,D.rf-k],['l',D.rB-k,D.rf-k],['q',D.f0-k-.2,D.rf-k-.02,D.f0-k,D.belt]];
  EX(cab(0),D.cw,glass,.02);                                                                           // весь салон — стекло
  P3(B(D.cw-.25,.3,(D.f0-D.r0)*.7),M(0x15171c,{roughness:.9}),0,D.belt+.18,(D.f0+D.r0)/2);                // салон виден сквозь лёгкую тонировку
  const pil=(z0,y0,z1,y1,pw)=>{const len=Math.hypot(z1-z0,y1-y0),sa=Math.atan2(y1-y0,z1-z0);for(const sd of[-1,1])P3(B(pw,.045,len),body,sd*(D.cw/2+.005),(y0+y1)/2,(z0+z1)/2,m=>m.rotation.x=-sa)};
- pil(D.f0,D.belt,D.rB,D.rf,.06);pil(D.r0,D.belt,D.rA,D.rf,.07);                                          // стойки A и C
+ pil(D.f0,D.fb||D.belt,D.rB,D.rf,.06);pil(D.r0,D.belt,D.rA,D.rf,.07);                                          // стойки A и C
  for(const sd of[-1,1])P3(B(.06,D.rf-D.belt,.07),body,sd*(D.cw/2+.005),(D.belt+D.rf)/2,(D.f0+D.r0)/2);   // стойка B
  P3(B(D.cw-.04,.05,D.rB-D.rA+.2),body,0,D.rf+.005,(D.rA+D.rB)/2);                                       // крыша                        // салон: крыша и стойки цвета кузова, стёкла вписаны внутрь
  for(const sx of[-1,1])for(const sz of[-1,1]){
@@ -503,19 +510,23 @@ function build3(id,col,up,tint){if(id===5)return buildF1(col,up,tint);const T3=T
   P3(B(D.w-.2,.04,.3),dark,0,D.belt+.3,-L2+.4);for(const s of[-1,1]){P3(B(.05,.25,.06),dark,s*.5,D.belt+.17,-L2+.4);P3(B(.03,.12,.32),dark,s*(w2-.1),D.belt+.3,-L2+.4);P3(B(.04,.02,.4),hl,s*.3,D.hood+.05,L2-.7)}}
  if(id==1)P3(B(D.w-.35,.03,.25),body,0,D.belt+.03,-L2+.25);
  if(id>=3){P3(B(D.w-.35,.06,.05),tlm,0,D.belt-.1,-L2);P3(B(D.w+.1,.05,.5),dark,0,D.cl+.02,L2+.05);P3(B(D.w-.5,.1,.15),dark,0,D.cl+.1,-L2+.02);
-  for(const s of[-1,1]){const fw=id==3?.21:.17;P3(S(fw,.3,.52),body,s*w2,D.R+.12,D.wz);P3(S(fw,.3,.52),body,s*w2,D.R+.12,-D.wz);P3(B(.05,.1,2.1),dark,s*(w2+.03),D.cl+.08,0);P3(B(.35,.04,.28),dark,s*.55,D.cl+.2,L2+.02);P3(B(.55,.05,.05),hl,s*.6,D.hood+.02,L2-.05)}}
+  for(const s of[-1,1]){const fw=id==3?.21:.17;const fg=id==7?B(.22,.3,1.1):id==8?B(.12,.2,1.4):S(fw,.3,.52);P3(fg,body,s*w2,D.R+.12,D.wz);P3(fg,body,s*w2,D.R+.12,-D.wz);P3(B(.05,.1,2.1),dark,s*(w2+.03),D.cl+.08,0);P3(B(.35,.04,.28),dark,s*.55,D.cl+.2,L2+.02);P3(B(.55,.05,.05),hl,s*.6,D.hood+.02,L2-.05)}}
  if(id==3){P3(B(D.w+.1,.05,.42),dark,0,D.belt+.55,-L2+.15);for(const s of[-1,1]){P3(B(.05,.5,.08),dark,s*.6,D.belt+.28,-L2+.15);P3(B(.04,.2,.45),dark,s*(w2+.03),D.belt+.5,-L2+.15)}
   P3(B(D.w-.3,.03,.25),body,0,D.belt+.03,-L2+.25);for(const s of[-1,1])P3(B(.3,.012,.4),dark,s*.4,D.hood+.06,L2-.8);P3(new T3.CylinderGeometry(.03,.03,.14,8),M(0xff2a2a),.7,D.cl+.15,L2+.06,m=>m.rotation.x=Math.PI/2)}
  if(id==4){for(let j=0;j<6;j++)P3(B(.9,.015,.06),dark,0,D.belt+.03,-L2+.4+j*.1);P3(B(.9,.05,1.2),dark,0,D.belt+.02,-L2+.95);
   for(const s of[-1,1])P3(B(.1,.25,.6),dark,s*(w2+.04),D.belt-.2,-.3);P3(B(D.w-.1,.04,.4),dark,0,D.belt+.4,-L2+.15);for(const s of[-1,1])P3(B(.05,.3,.08),dark,s*.55,D.belt+.22,-L2+.15)}
- if(id>=6){const gc_=[0,0,0,0,0,0,0x35c8ff,0xb06bff,0xff7a3a][id],gm=M(gc_,{emissive:gc_,emissiveIntensity:1.5});
-  P3(B(D.w-.2,.03,.04),gm,0,D.hood+.02,L2-.02);                                                              // световая лента на носу
-  for(const s of[-1,1]){P3(B(.03,.03,D.L*.55),gm,s*(w2+.045),D.belt-.2,.1);                                  // боковая световая лента
-   P3(S(.2,.07,.35),dark,s*.38,D.hood+.1,L2-1.1);P3(new T3.TorusGeometry(.17,.025,8,16),gm,s*.38,D.hood+.12,L2-.78,m=>m.rotation.x=Math.PI/2.4);   // турбо-воздухозаборники
-   P3(new T3.CylinderGeometry(.13,.15,.3,16),dark,s*.5,D.cl+.28,-L2-.05,m=>m.rotation.x=Math.PI/2);P3(new T3.CircleGeometry(.11,16),gm,s*.5,D.cl+.28,-L2-.21,m=>m.rotation.y=Math.PI)}   // сопла
-  P3(B(.05,.35,D.L*.35),body,0,D.rf+.12,-L2+1.3);                                                            // спинной плавник
-  if(id==7){P3(B(D.w-.4,.05,.05),gm,0,D.belt+.12,-L2+.05);for(const s of[-1,1])P3(B(.04,.4,.6),dark,s*(w2+.02),D.cl+.3,L2-1.6)}
-  if(id==8)for(const s of[-1,1])P3(new T3.CylinderGeometry(.14,.14,.9,14),dark,s*.35,D.rf+.1,-L2+1.1,m=>m.rotation.x=Math.PI/2.1)}
+ if(id>=6){const gc_=[0,0,0,0,0,0,0x35c8ff,0xb06bff,0xff7a3a][id],gm=M(gc_,{emissive:gc_,emissiveIntensity:1.6});
+  if(id==6){for(const s of[-1,1]){P3(S(.3,.05,.1),gm,s*(w2-.45),D.hood+.04,L2-.15);P3(S(.2,.06,.4),dark,s*.4,D.hood+.08,L2-1.1);P3(new T3.TorusGeometry(.17,.025,8,16),gm,s*.4,D.hood+.1,L2-.82,m=>m.rotation.x=Math.PI/2.4);   // NOVA: фары-«капли», воздухозаборники, ленты
+    P3(B(.03,.03,D.L*.5),gm,s*(w2+.045),D.belt-.22,.1);P3(S(.18,.18,.04),gm,s*.6,D.belt-.05,-L2+.02)}
+   P3(B(D.w-.5,.04,.3),body,0,D.belt+.05,-L2+.3);P3(B(.05,.3,1.2),body,0,D.rf-.05,-L2+1.2)}
+  else if(id==7){P3(B(D.w-.15,.05,.06),gm,0,D.hood+.1,L2-.04);P3(B(1.1,.08,.9),body,0,D.hood+.2,L2-1.3);                                     // ORBIT: LED-планка, ступень капота
+   for(const s of[-1,1]){P3(B(.05,.5,1.1),dark,s*(w2+.03),D.cl+.45,D.wz-1.1);P3(B(.08,.45,1),dark,s*(w2+.04),D.belt-.25,-.6);
+    P3(B(.5,.05,.05),gm,s*.5,D.belt-.05,-L2+.02,m=>m.rotation.z=.5);P3(B(.5,.05,.05),gm,s*.5,D.belt-.05,-L2+.02,m=>m.rotation.z=-.5)}        // X-образные задние огни
+   P3(B(D.w,.06,.5),dark,0,D.belt+.55,-L2+.2);for(const s of[-1,1])P3(B(.06,.5,.1),dark,s*.7,D.belt+.28,-L2+.2)}
+  else{for(const s of[-1,1]){P3(B(.7,.03,.05),gm,s*.55,D.hood+.1,L2-.9,m=>m.rotation.y=s*.35);P3(B(.1,.1,.9),dark,s*.9,D.cl+.05,L2-.7);                 // HYPERION: косые фары, клыки сплиттера, турбины
+    P3(new T3.CylinderGeometry(.13,.15,.9,14),dark,s*.38,D.belt+.22,-L2+1.3,m=>m.rotation.x=Math.PI/2.1);P3(new T3.CircleGeometry(.12,14),gm,s*.38,D.belt+.14,-L2+.85,m=>m.rotation.y=Math.PI)}
+   P3(B(.06,.4,D.L*.4),body,0,D.belt+.35,-L2+1.5);for(let j=0;j<4;j++)P3(B(.03,.2,.04),gm,-.45+j*.3,D.cl+.2,-L2-.01);P3(B(D.w-.4,.04,.3),dark,0,D.belt+.18,-L2+.3)}
+  for(const s of[-1,1]){P3(new T3.CylinderGeometry(.13,.15,.3,16),dark,s*.5,D.cl+.28,-L2-.05,m=>m.rotation.x=Math.PI/2);P3(new T3.CircleGeometry(.11,16),gm,s*.5,D.cl+.28,-L2-.21,m=>m.rotation.y=Math.PI)}}
  if(id==1)P3(B(D.w-.5,.07,.05),dark,0,D.cl+.15,-L2+.02);
  if(up.susp&&id==0)P3(B(D.cw-.3,.04,.22),dark,0,D.rf-.03,D.r0+.05);
  if(up.susp||id>0){const gc_=up.susp>1?0xffd23f:0xd0d4de;for(const x of id==2?[-.55,-.35,.35,.55]:[-.4,.4])P3(new T3.CylinderGeometry(.06,.06,.25,12),M(gc_,{metalness:1,roughness:.2}),x,D.cl+.05,-L2-.04,m=>m.rotation.x=Math.PI/2)}
@@ -752,24 +763,24 @@ function mkEnv(R,SC){try{const e=document.createElement('canvas');e.width=512;e.
 function lbl(t){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='bold 30px system-ui';x.textAlign='center';x.lineWidth=6;x.strokeStyle='rgba(0,0,0,.65)';x.strokeText(t,128,44);x.fillStyle='#fff';x.fillText(t,128,44);
  const sp=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),depthTest:false}));sp.scale.set(6,1.5,1);sp.position.y=3.6;return sp}
 function isCar(a,nm){const m=build3(a.car|0,colHex(a.col),{tire:a.up[0]|0,susp:a.up[1]|0,eng:a.up[2]|0},a.tint|0),h=new TH.Group();h.add(m);const o=mk3(h,m);
- const sh=new TH.Mesh(new TH.CircleGeometry(2.3,20),new TH.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.04;h.add(sh);h.add(lbl(nm));IS.SC.add(h);return o}
+ const sh=new TH.Mesh(new TH.CircleGeometry(2.3,20),new TH.MeshBasicMaterial({color:0,transparent:true,opacity:.5,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.04;h.add(sh);h.add(lbl(nm));IS.SC.add(h);return o}
 function addIslP(p){if(!IS||!p||!p.a)return;IS.oth.set(p.id,{id:p.id,name:p.name,o:isCar(p.a,dn(p.name)),x:0,z:0,h:0,tx:0,tz:0,th:0,tv:0,ty:0,init:false,sp:0})}
 function delIslP(id){const o=IS&&IS.oth.get(id);if(!o)return;IS.SC.remove(o.o.h);disp3(o.o.h);IS.oth.delete(id)}
 function initIsland(){const c=$('i3'),R=new TH.WebGLRenderer({canvas:c,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.toneMapping=TH.NoToneMapping;R.outputEncoding=TH.sRGBEncoding;
- const SC=new TH.Scene();SC.background=new TH.Color(0x8fd0ff);SC.fog=new TH.Fog(0x8fd0ff,200,760);mkEnv(R,SC);
- SC.add(new TH.HemisphereLight(0xffffff,0x6a8a5a,.55));const dl=new TH.DirectionalLight(0xfff1dc,1.1);dl.position.set(120,200,80);SC.add(dl);
+ const SC=new TH.Scene();SC.background=new TH.Color(0x6fc3ff);SC.fog=new TH.Fog(0x6fc3ff,320,1000);mkEnv(R,SC);
+ SC.add(new TH.HemisphereLight(0xcfe8ff,0x4a7a3a,.5));const dl=new TH.DirectionalLight(0xfff0d0,1.3);dl.position.set(120,200,80);SC.add(dl);
  const cam=new TH.PerspectiveCamera(62,1,.5,1500);IS={R,SC,cam,oth:new Map(),obs:[],cones:[],ramps:[],boosts:[],run:false,drag:0,coA:0,coE:.35,coD:13,idle:0,cx:0,cz:0,cy:0};
  c.addEventListener('pointerdown',e=>{IS.drag=1;IS.lx=e.clientX;IS.ly=e.clientY;IS.idle=0;try{c.setPointerCapture(e.pointerId)}catch(x){}});
  c.addEventListener('pointermove',e=>{if(!IS.drag)return;IS.coA+=(e.clientX-IS.lx)*.008;IS.coE=Math.max(.05,Math.min(1.35,IS.coE+(e.clientY-IS.ly)*.005));IS.lx=e.clientX;IS.ly=e.clientY;IS.idle=0});
  ['pointerup','pointercancel'].forEach(n=>c.addEventListener(n,()=>{IS.drag=0}));
  c.addEventListener('wheel',e=>{IS.coD=Math.max(6,Math.min(26,IS.coD+e.deltaY*.01));e.preventDefault()},{passive:false});
  buildWorld()}
-function buildWorld(){const S=IS,SC=S.SC,M=(c,o)=>new TH.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o)),
+function buildWorld(){const S=IS,SC=S.SC,M=(c,o)=>new TH.MeshStandardMaterial(Object.assign({color:c,roughness:.85,envMapIntensity:.12},o)),
  A=(geo,mat,x,y,z,f)=>{const m=new TH.Mesh(geo,mat);m.position.set(x,y,z);if(f)f(m);SC.add(m);return m},flat=m=>m.rotation.x=-Math.PI/2,CY=(r,h,s)=>new TH.CylinderGeometry(r,r,h,s||16);
- A(new TH.CircleGeometry(900,48),M(0x2a86c9,{roughness:.25,metalness:.2}),0,-.6,0,flat);A(new TH.CircleGeometry(318,64),M(0xe6d7a3),0,-.04,0,flat);A(new TH.CircleGeometry(300,64),M(0x5aa05a),0,0,0,flat);
- A(new TH.RingGeometry(118,140,72),M(0x34363d),0,.03,0,flat);A(new TH.RingGeometry(68,84,64),M(0x3d4048),0,.03,0,flat);A(new TH.CircleGeometry(38,40),M(0x4a4d55),0,.03,0,flat);
+ A(new TH.CircleGeometry(900,48),M(0x1578c8,{roughness:.25,metalness:.2,envMapIntensity:.8}),0,-.6,0,flat);A(new TH.CircleGeometry(318,64),M(0xe9c878),0,-.04,0,flat);A(new TH.CircleGeometry(300,64),M(0x2fa43f),0,0,0,flat);
+ A(new TH.RingGeometry(118,140,72),M(0x1b1d23),0,.03,0,flat);A(new TH.RingGeometry(68,84,64),M(0x23262d),0,.03,0,flat);A(new TH.CircleGeometry(38,40),M(0x2c2f37),0,.03,0,flat);
  A(new TH.RingGeometry(128.6,129.4,72),M(0xf0f0f0),0,.05,0,flat);A(new TH.RingGeometry(75.6,76.4,64),M(0xf0f0f0),0,.05,0,flat);
- A(new TH.CircleGeometry(44,48),M(0x2b2d33),-170,.04,0,flat);A(new TH.RingGeometry(40,42,48),M(0xffd23f),-170,.06,0,flat);A(new TH.RingGeometry(20,21,48),M(0xffffff),-170,.06,0,flat);    // дрифт-площадка
+ A(new TH.CircleGeometry(44,48),M(0x15161b),-170,.04,0,flat);A(new TH.RingGeometry(40,42,48),M(0xffd23f),-170,.06,0,flat);A(new TH.RingGeometry(20,21,48),M(0xffffff),-170,.06,0,flat);    // дрифт-площадка
  for(let i=0;i<4;i++){const a=i*Math.PI/2+.6,x=129*Math.sin(a),z=129*Math.cos(a),h=Math.atan2(Math.cos(a),-Math.sin(a));       // буст-полосы
   A(new TH.BoxGeometry(10,.08,7),M(0x00e5ff,{emissive:0x00b8d4,emissiveIntensity:.9}),x,.07,z,m=>m.rotation.y=h);A(new TH.BoxGeometry(5,.09,.8),M(0xffffff,{emissive:0xffffff,emissiveIntensity:.5}),x,.08,z,m=>m.rotation.y=h);S.boosts.push({x,z,h,w:10,l:7})}
  const hzT=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');x.fillStyle='#16181d';x.fillRect(0,0,64,128);x.fillStyle='#ffc21a';
@@ -787,7 +798,7 @@ function buildWorld(){const S=IS,SC=S.SC,M=(c,o)=>new TH.MeshStandardMaterial(Ob
  A(CY(4,26,20),M(0xf4f4f4),0,13,-280);A(CY(4.1,4,20),M(0xd22222),0,10,-280);A(new TH.SphereGeometry(3.2,16,12),M(0xfff6a0,{emissive:0xfff0a0,emissiveIntensity:1.5}),0,28,-280);S.obs.push({x:0,z:-280,r:4.6});   // маяк
  const cc=[0xd9482b,0x2b6cd9,0xe0b030,0x2ba86a];for(let i=0;i<8;i++){const x=170+(i%4)*14,z=110+Math.floor(i/4)*8;A(new TH.BoxGeometry(12,5.5,4.6),M(cc[i%4],{roughness:.55,metalness:.3}),x,2.8,z);S.obs.push({x:x-3,z,r:2.6},{x:x+3,z,r:2.6})}   // контейнеры
  for(let i=0;i<26;i++){const a=i*.24,x=-170+56*Math.sin(a),z=56*Math.cos(a);S.cones.push(mkCone(x,z))}for(let i=0;i<7;i++)S.cones.push(mkCone(-30+i*10,(i%2?4:-4)));
- for(let i=0;i<36;i++){const a=i*.1745+hh(i)*.1,r=270+hh(i+7)*18,x=r*Math.sin(a),z=r*Math.cos(a);A(CY(.35,6,8),M(0x8a6a45),x,3,z);for(let j=0;j<4;j++)A(new TH.SphereGeometry(1,10,8),M(0x2f9a44),x+Math.cos(j*1.57)*1.4,6.2,z+Math.sin(j*1.57)*1.4,m=>m.scale.set(1.8,.35,.8))}}
+ for(let i=0;i<36;i++){const a=i*.1745+hh(i)*.1,r=270+hh(i+7)*18,x=r*Math.sin(a),z=r*Math.cos(a);A(CY(.35,6,8),M(0x8a6a45),x,3,z);for(let j=0;j<4;j++)A(new TH.SphereGeometry(1,10,8),M(0x1f9a3a),x+Math.cos(j*1.57)*1.4,6.2,z+Math.sin(j*1.57)*1.4,m=>m.scale.set(1.8,.35,.8))}}
 function mkCone(x,z){const m=new TH.Mesh(new TH.ConeGeometry(.55,1.3,10),new TH.MeshStandardMaterial({color:0xff7a1a,roughness:.6}));m.position.set(x,.65,z);IS.SC.add(m);return{m,x,z,vx:0,vz:0}}
 function clearIs(){const s=IS;if(s.mine){s.SC.remove(s.mine.h);disp3(s.mine.h);s.mine=null}(s.bots||[]).forEach(b=>{s.SC.remove(b.o.h);disp3(b.o.h)});s.bots=[];[...s.oth.keys()].forEach(delIslP)}
 function islStart(m){loadThree(ok=>{if(!ok){toast('Остров требует WebGL (Three.js недоступен)');tx({t:'isl_leave'});return}
@@ -812,13 +823,13 @@ function islStep(dt,ts){const s=IS,p=s.p,steer=(K.r?1:0)-(K.l?1:0),gas=K.gas||P.
  s.obs.forEach(o=>hit(o.x,o.z,o.r,1));s.bots.forEach(b=>hit(b.x,b.z,1.9,.8));s.oth.forEach(o=>hit(o.x,o.z,1.9,.8));
  s.cones.forEach(c=>{const dx=c.x-p.x,dz=c.z-p.z,d=Math.hypot(dx,dz);if(d<2.5&&d>1e-4){const sp=Math.hypot(p.vx,p.vz);c.vx=dx/d*(sp*.9+3);c.vz=dz/d*(sp*.9+3);p.vx*=.995;p.vz*=.995}c.x+=c.vx*dt;c.z+=c.vz*dt;const f=Math.exp(-2.2*dt);c.vx*=f;c.vz*=f});
  const wasR=p.onR;p.onR=false;
- s.ramps.forEach(r=>{if(p.air)return;const sn=Math.sin(r.h),cs=Math.cos(r.h),dx=p.x-r.x,dz=p.z-r.z,lf=dx*sn+dz*cs,lr=dx*cs-dz*sn,aw=Math.abs(lr),hw=r.w/2;           // честная рампа: подъём по склону, подброс по дуге, стенки не пропускают
-  if(aw<hw&&lf>-6&&lf<6&&(wasR||lf<-4.2)){p.onR=true;p.iy=1.8*(lf+6)/12}
-  else if(wasR&&lf>=6&&aw<hw+1){const al=p.vx*sn+p.vz*cs;p.air=true;p.ivy=Math.max(2.5,al*.15+1.5);sfx('boost')}
+ s.ramps.forEach(r=>{if(p.air)return;const sn=Math.sin(r.h),cs=Math.cos(r.h),dx=p.x-r.x,dz=p.z-r.z,lf=dx*sn+dz*cs,lr=dx*cs-dz*sn,aw=Math.abs(lr),hw=r.w/2,rh=1.8*(Math.max(-6,Math.min(6,lf))+6)/12;
+  if(aw<hw&&lf>-6&&lf<6&&(wasR||lf<2)){p.onR=true;p.iy+=(rh-p.iy)*Math.min(1,16*dt)}                                                      // плавный подъём по склону
+  else if(wasR&&lf>=6&&aw<hw+1){const al=p.vx*sn+p.vz*cs;p.air=true;p.iy=Math.max(p.iy,1.7);p.ivy=Math.max(3,al*.2+2);sfx('boost')}     // вылет: подброс по дуге, дальше гравитация
   else if(wasR){p.air=true;p.ivy=0}
-  else if(aw<hw+1.6&&lf>-6.2&&lf<7.2&&p.iy<.4){const px_=hw+1.6-aw,pz_=7.2-lf;
-   if(px_<pz_){const sg=lr>=0?1:-1;p.x+=cs*sg*px_;p.z-=sn*sg*px_;const vl=p.vx*cs-p.vz*sn;if(vl*sg<0){p.vx-=cs*vl*1.4;p.vz+=sn*vl*1.4}}
-   else{p.x+=sn*pz_;p.z+=cs*pz_;const vf=p.vx*sn+p.vz*cs;if(vf<0){p.vx-=sn*vf*1.4;p.vz-=cs*vf*1.4}}}});
+  else if(aw<hw+.9&&lf>-6&&lf<7&&p.iy<.4&&(aw>=hw||lf>=2)){const px_=hw+.9-aw,pz_=7-lf;                                                     // удар сбоку или сзади: мягкое выталкивание
+   if(aw>=hw||px_<pz_){const sg=lr>=0?1:-1;p.x+=cs*sg*px_;p.z-=sn*sg*px_;const vl=p.vx*cs-p.vz*sn;if(vl*sg<0){p.vx-=cs*vl;p.vz+=sn*vl}}
+   else{p.x+=sn*pz_;p.z+=cs*pz_;const vf=p.vx*sn+p.vz*cs;if(vf<0){p.vx-=sn*vf;p.vz-=cs*vf}}}});
  s.boosts.forEach(b=>{const dx=p.x-b.x,dz=p.z-b.z,lf=dx*Math.sin(b.h)+dz*Math.cos(b.h),lr=dx*Math.cos(b.h)-dz*Math.sin(b.h);if(Math.abs(lr)<b.w/2&&Math.abs(lf)<b.l/2&&p.cd<=0){p.vx+=fx*18;p.vz+=fz*18;p.cd=1.5;p.boostT=1.2;sfx('boost')}});   // буст
  const sp2=Math.hypot(p.vx,p.vz);if(sp2>vmax*1.5){p.vx*=vmax*1.5/sp2;p.vz*=vmax*1.5/sp2}
  const dd=Math.hypot(p.x+170,p.z);p.inD=dd<44;const lat2=Math.abs(p.vx*rx+p.vz*rz);if(p.inD&&lat2>3&&sp2>8&&!p.air)p.pts+=lat2*sp2*.05*dt;                                  // дрифт-зона
