@@ -86,11 +86,24 @@ select{width:100%;padding:10px;border-radius:12px;background:#0006;color:#fff;bo
 #invb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;z-index:40;display:none;gap:8px;align-items:center;background:#1a1138;border:1px solid #35e0ff;border-radius:14px;padding:10px}#invb span{flex:1;font-size:14px}#invb .b{width:auto;padding:8px 12px}
 [data-pid]{cursor:pointer}
 html .mc{position:relative;overflow:hidden;min-height:140px}.mc svg{position:absolute;right:-4px;top:2px;width:70%;height:auto;opacity:.95;pointer-events:none}.mc i{display:block;height:44px}.mc b,.mc small{position:relative;z-index:1;text-shadow:0 1px 6px #0006}
+html{-webkit-font-smoothing:antialiased}
+.b,.mc{will-change:transform;transform:translateZ(0);position:relative;overflow:hidden;transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+.b:active,.mc:active{transform:scale(.975)}.b.cap{transition:none}.b.cap .ct{display:inline-block}
+.b,.c,.gb2{border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.08),0 8px 22px rgba(0,0,0,.28)}
+.c{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05))}
+.mc{border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.1),0 10px 26px rgba(0,0,0,.34)}
+#nav,.pcb,#invb,#gh{-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.b::after,.mc::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.35),transparent 60%);opacity:0;transition:opacity .25s;pointer-events:none}
+.gl::after{opacity:1}
+.k{position:absolute}
+.s{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}body.nonav .s{padding-bottom:16px}
+#nav{background:rgba(13,7,36,.9);padding-top:2px;box-shadow:0 -10px 28px rgba(0,0,0,.45)}
+#nav::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:34px;background:linear-gradient(0deg,rgba(11,6,32,.92),rgba(11,6,32,0));pointer-events:none}
 </style></head><body>
 
 <div id="menu" class="s on">
  <h1>BAYKO RACING</h1><div id="cs" class="cs">● подключение…</div><div id="bn" class="c" style="display:none;border-color:#ff3d5a;color:#ff9aa8"></div>
- <div class="c pr"><span>⭐ Stars</span><span><b id="stv">0</b> <button id="plus" class="b" style="width:auto;padding:4px 12px;font-size:16px;margin-left:6px">+</button></span></div>
+ <div class="c pr"><span>⭐ Stars</span><span><b id="stv">0</b> <button id="plus" class="b cap" style="width:auto;padding:4px 12px;font-size:16px;margin-left:6px"><span class="ct">+</span></button></span></div>
  <div class="lb">🎮 ВЫБЕРИТЕ РЕЖИМ</div>
  <div class="mg">
   <button class="mc m1" data-m="ring"><svg viewBox="0 0 120 70" aria-hidden="true"><g shape-rendering="crispEdges" fill="#fff" opacity=".6"><rect x="0" y="20" width="26" height="3"/><rect x="8" y="28" width="30" height="3"/><rect x="0" y="36" width="20" height="3"/></g><path d="M34 46 L40 40 L58 38 L66 30 L84 30 L90 38 L110 40 Q116 42 116 46 L116 50 L34 50 Z" fill="#fff"/><rect x="32" y="30" width="14" height="3" fill="#fff"/><rect x="34" y="33" width="3" height="7" fill="#fff"/><rect x="68" y="33" width="14" height="5" fill="rgba(20,20,60,.55)"/><circle cx="52" cy="50" r="8" fill="#17172f"/><circle cx="52" cy="50" r="3" fill="#fff"/><circle cx="102" cy="50" r="8" fill="#17172f"/><circle cx="102" cy="50" r="3" fill="#fff"/><g shape-rendering="crispEdges"><rect x="20" y="62" width="10" height="5" fill="#e23b3b"/><rect x="30" y="62" width="10" height="5" fill="#fff"/><rect x="40" y="62" width="10" height="5" fill="#e23b3b"/><rect x="50" y="62" width="10" height="5" fill="#fff"/><rect x="60" y="62" width="10" height="5" fill="#e23b3b"/><rect x="70" y="62" width="10" height="5" fill="#fff"/><rect x="80" y="62" width="10" height="5" fill="#e23b3b"/><rect x="90" y="62" width="10" height="5" fill="#fff"/><rect x="100" y="62" width="10" height="5" fill="#e23b3b"/><rect x="110" y="62" width="10" height="5" fill="#fff"/></g></svg><i></i><b>Кольцо / Спринт</b><small>Классика: 3 круга на финиш</small></button>
@@ -135,7 +148,7 @@ html .mc{position:relative;overflow:hidden;min-height:140px}.mc svg{position:abs
 <div id="top" class="s"><h1>ТОП ИГРОКОВ</h1><div id="tl" class="lst"></div></div>
 <div id="prof" class="s"><div id="av"></div><div id="pn" style="font:800 22px system-ui"></div><div id="pu" class="dim"></div><div id="pid" class="dim"></div>
  <input id="nm" maxlength="12" placeholder="Никнейм" style="max-width:340px"><div id="pst" class="lst"></div><button class="b g" id="adb">🔒 Админ-панель (по PIN)</button>
- <div class="c" id="cred" style="font-size:11px;line-height:1.45;color:#b9a8ff"><b>О проекте · Кредиты</b><br>3D-модель BK-NOIR: <span style="white-space:pre-wrap">"Bugatti Bolide Free 3D |  Low Poly - Low Details"</span> (<a href="https://skfb.ly/oTwFt" target="_blank" rel="noopener" style="color:#35e0ff">https://skfb.ly/oTwFt</a>) by Sloftm_Carz is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#35e0ff">http://creativecommons.org/licenses/by/4.0/</a>).</div></div>
+ <div class="c" id="cred" style="font-size:11px;line-height:1.45;color:#b9a8ff"><b>О проекте · Кредиты</b><br>3D-модель BK-SKELETON: <span style="white-space:pre-wrap">"Pagani_Zonda_R_2000"</span> (<a href="https://skfb.ly/opMxC" target="_blank" rel="noopener" style="color:#35e0ff">https://skfb.ly/opMxC</a>) by Hikan is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#35e0ff">http://creativecommons.org/licenses/by/4.0/</a>).<br>3D-модель BK-LEMANS: <span style="white-space:pre-wrap">"Nissan GT-R LM Nismo"</span> (<a href="https://skfb.ly/ptBCI" target="_blank" rel="noopener" style="color:#35e0ff">https://skfb.ly/ptBCI</a>) by JUSTGAME is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#35e0ff">http://creativecommons.org/licenses/by/4.0/</a>).<br>3D-модель BK-NOIR: <span style="white-space:pre-wrap">"Bugatti Bolide Free 3D |  Low Poly - Low Details"</span> (<a href="https://skfb.ly/oTwFt" target="_blank" rel="noopener" style="color:#35e0ff">https://skfb.ly/oTwFt</a>) by Sloftm_Carz is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#35e0ff">http://creativecommons.org/licenses/by/4.0/</a>).</div></div>
 <nav id="nav"><button data-s="menu" class="on2"><span class="ni">🏠</span><br>Главная</button><button data-s="top"><span class="ni">🏆</span><br>Топ</button><button data-s="prof"><span class="ni">👤</span><br>Профиль</button><button data-s="fr"><span class="ni">👥</span><br>Друзья</button><button data-s="garage"><span class="ni">🔧</span><br>Гараж ⭐<span id="nbal">0</span></button></nav>
 
 <div id="garage" class="s"><canvas id="gc"></canvas><canvas id="g3"></canvas>
@@ -367,26 +380,27 @@ const CARS=[{n:'Хэтчбек BK-1',p:0,kmh:135,acc:1,grip:1,col:0,d:'Комп�
 const DS={eng:'+15 км/ч за уровень',tire:'сцепление, +3 км/ч',susp:'разгон и отклик'},IC={eng:'⚙️',tire:'🛞',susp:'🔩'};
 let gmode='show',pcar=0,use3=false,thTried=false,TH=null,thS=0,q3=[],R3,SC3,CAM3,POD,PL,RING,CARG,cur3='',l3=0,graf=0,gt=0;
 const TNV=()=>Object.assign({car:P.car|0,tint:P.tint|0},P.up);
-function GV(){const id=pcar,cur=id===P.car,t=cur?{up:P.up,col:P.col,tint:P.tint,liv:P.liv}:(P.cu[id]||{up:{tire:0,susp:0,eng:0},col:CARS[id].col,tint:0,liv:0});
- return{id,col:t.col|0,tint:t.tint|0,liv:t.liv|0,up:t.up,tn:Object.assign({car:id,tint:t.tint|0},t.up)}}
-function selectCar(id){if(id===P.car)return;P.cu[P.car]={up:P.up,col:P.col,tint:P.tint|0,liv:P.liv|0};P.car=id;const t=P.cu[id]||{up:{},col:CARS[id].col};
- P.up=Object.assign({tire:0,susp:0,eng:0},t.up);P.col=P.own.includes(t.col|0)?t.col|0:0;P.tint=P.ownT.includes(t.tint|0)?t.tint|0:0;P.liv=(id>=9&&P.ownL.includes(t.liv|0))?t.liv|0:0;save()}
-function drawGarage(){const c=CARS[pcar];$('gst').textContent=P.stars;$('gsp').textContent=topKmh()+' км/ч';$('gn').innerHTML='<b>'+c.n+'</b><br><small>'+c.d+'</small>'+(pcar===11?'<br><small style="font-size:9px;opacity:.75">3D: «Bugatti Bolide Free 3D | Low Poly - Low Details» by Sloftm_Carz, CC BY 4.0</small>':'');
+function GV(){const id=pcar,cur=id===P.car,t=cur?{up:P.up,col:P.col,tint:P.tint,liv:P.liv,raw:P.raw}:(P.cu[id]||{up:{tire:0,susp:0,eng:0},col:CARS[id].col,tint:0,liv:0,raw:id>=9?1:0});
+ return{id,col:t.col|0,tint:t.tint|0,liv:t.liv|0,raw:t.raw|0,up:t.up,tn:Object.assign({car:id,tint:t.tint|0},t.up)}}
+function selectCar(id){if(id===P.car)return;P.cu[P.car]={up:P.up,col:P.col,tint:P.tint|0,liv:P.liv|0,raw:P.raw|0};P.car=id;const t=P.cu[id]||{up:{},col:CARS[id].col,raw:id>=9?1:0};
+ P.up=Object.assign({tire:0,susp:0,eng:0},t.up);P.col=P.own.includes(t.col|0)?t.col|0:0;P.tint=P.ownT.includes(t.tint|0)?t.tint|0:0;P.liv=(id>=9&&P.ownL.includes(t.liv|0))?t.liv|0:0;P.raw=t.raw|0;save()}
+function drawGarage(){const c=CARS[pcar];$('gst').textContent=P.stars;$('gsp').textContent=topKmh()+' км/ч';$('gn').innerHTML='<b>'+c.n+'</b><br><small>'+c.d+'</small>'+(GLB[pcar]?'<br><small style="font-size:9px;opacity:.75">3D: «'+GLB[pcar].title.replace('|  ','| ')+'» by '+GLB[pcar].by+', CC BY 4.0</small>':'');
  let h='';
- if(gmode==='tune'){h='<div class="gb2"><div class="lb">🎨 ЦВЕТ</div><div class="sw">'+COLS.map(([c,pr],i)=>`<button class="swb${P.col===i?' sel':''}" data-a="col" data-i="${i}" style="background:${c}">${P.own.includes(i)?'':pr}</button>`).join('')+'</div></div>';
+ if(gmode==='tune'){h='<button class="b g" data-a="reset">↺ Сбросить вид (заводской цвет)</button><div class="gb2"><div class="lb">🎨 ЦВЕТ</div><div class="sw">'+COLS.map(([c,pr],i)=>`<button class="swb${P.col===i?' sel':''}" data-a="col" data-i="${i}" style="background:${c}">${P.own.includes(i)?'':pr}</button>`).join('')+'</div></div>';
   h+='<div class="gb2"><div class="lb">🪟 ТОНИРОВКА / ОКНА</div><div class="sw">'+TINTS.map((t,i)=>`<button class="swb${P.tint===i?' sel':''}" data-a="tint" data-i="${i}" style="background:#${t[1].toString(16).padStart(6,'0')}">${P.ownT.includes(i)?'':t[3]}</button>`).join('')+'</div><small>'+TINTS[P.tint][0]+'</small></div>';
   h+='<div class="gb2"><div class="lb">✨ ЭКСКЛЮЗИВ ОКРАСЫ</div>'+(P.car>=9?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+LIVS.map((L,i)=>`<button class="b g t${P.liv===i?' sel':''}" data-a="liv" data-i="${i}">${i?L.n:'Без эксклюзива'}<br><small>${P.ownL.includes(i)?'✔ куплено':L.p+' ⭐'}</small></button>`).join('')+'</div>':'<small>Эксклюзивные окрасы пока доступны только для ВК-SKELETON, ВК-LEMANS и ВК-NOIR</small>')+'</div>';
   for(const k of['eng','tire','susp']){const [n,,pr]=UPG[k],l=P.up[k];h+=`<div class="gb2"><div class="lb" style="margin:0">${IC[k]} ${n.split(' / ')[0].toUpperCase()}</div><div class="pp">${'●'.repeat(l)+'○'.repeat(pr.length-l)}</div><small>${DS[k]}</small>${l<pr.length?`<button class="b t" data-a="${k}">${pr[l]} ⭐</button>`:'<b>MAX</b>'}</div>`}}
  else if(gmode==='items')h=[['boost','⚡ Ускорение','Буст: разгон ×2.2 и +22% к максимальной скорости на 3 секунды. До 2 за заезд, перезарядка 6 с.',60,250],['trap','🍌 Банановая кожура','Ловушка на трассе: попавший на неё теряет сцепление на 1,2 с. До 3 за заезд.',40,170]].map(([k,n,d,p1,p5])=>`<div class="gb2"><b>${n}</b><small>${d}</small><div class="pp">В запасе: ${P.items[k]|0}</div><div class="r"><button class="b t" data-a="it" data-k="${k}" data-q="1">+1 · ${p1}⭐</button><button class="b n t" data-a="it" data-k="${k}" data-q="5">+5 · ${p5}⭐</button></div></div>`).join('');
- else if(gmode==='cars')h=ORD.map(i=>{const cr=CARS[i],own=P.cars.includes(i);return `<div class="gb2${pcar===i?' sel':''}" data-pv="${i}"><b>${cr.n}</b><small>${cr.d}</small>${i===11?'<small style="font-size:9px;opacity:.7">3D: Sloftm_Carz, CC BY 4.0 (Профиль → Кредиты)</small>':''}<small>🏁 ${cr.kmh} км/ч · разгон ×${cr.acc} · сцепление ×${cr.grip}</small>${P.car===i?'<b class="pp">✔ АКТИВНА</b>':own?`<button class="b t" data-a="use" data-i="${i}">ВЫБРАТЬ</button>`:`<button class="b n t" data-a="buy" data-i="${i}">${cr.p} ⭐</button>`}</div>`}).join('');
+ else if(gmode==='cars')h=ORD.map(i=>{const cr=CARS[i],own=P.cars.includes(i);return `<div class="gb2${pcar===i?' sel':''}" data-pv="${i}"><b>${cr.n}</b><small>${cr.d}</small>${GLB[i]?`<small style="font-size:9px;opacity:.7">3D: ${GLB[i].by}, CC BY 4.0 (Профиль → Кредиты)</small>`:''}<small>🏁 ${cr.kmh} км/ч · разгон ×${cr.acc} · сцепление ×${cr.grip}</small>${P.car===i?'<b class="pp">✔ АКТИВНА</b>':own?`<button class="b t" data-a="use" data-i="${i}">ВЫБРАТЬ</button>`:`<button class="b n t" data-a="buy" data-i="${i}">${cr.p} ⭐</button>`}</div>`}).join('');
  $('gl').innerHTML=h}
 $('gl').onclick=e=>{const b=e.target.closest('button[data-a]');
  if(!b){const c=e.target.closest('[data-pv]');if(c){pcar=+c.dataset.pv;drawGarage();refresh3()}return}
  const a=b.dataset.a;
- if(a==='col'){const i=+b.dataset.i,pr=COLS[i][1];if(!P.own.includes(i)){if(P.stars<pr)return toast('Не хватает Stars');P.stars-=pr;P.own.push(i)}P.col=i}
- else if(a==='liv'){const i=+b.dataset.i;if(P.car<9)return toast('Только для SKELETON, LEMANS и NOIR');const pr=LIVS[i]?LIVS[i].p:0;if(!P.ownL.includes(i)){if(P.stars<pr)return toast('Не хватает Stars: нужно '+pr);P.stars-=pr;P.ownL.push(i)}P.liv=i}
+ if(a==='col'){const i=+b.dataset.i,pr=COLS[i][1];if(!P.own.includes(i)){if(P.stars<pr)return toast('Не хватает Stars');P.stars-=pr;P.own.push(i)}P.col=i;P.raw=0}
+ else if(a==='reset'){P.col=CARS[P.car].col;P.tint=0;P.liv=0;P.raw=P.car>=9?1:0;toast(P.car>=9?'Вид сброшен: исходные материалы модели':'Цвет и тонировка сброшены')}
+ else if(a==='liv'){const i=+b.dataset.i;if(P.car<9)return toast('Только для SKELETON, LEMANS и NOIR');const pr=LIVS[i]?LIVS[i].p:0;if(!P.ownL.includes(i)){if(P.stars<pr)return toast('Не хватает Stars: нужно '+pr);P.stars-=pr;P.ownL.push(i)}P.liv=i;P.raw=0}
  else if(a==='it'){const k=b.dataset.k,q=+b.dataset.q,pr=k==='boost'?(q===5?250:60):(q===5?170:40);if(P.stars<pr)return toast('Не хватает Stars: нужно '+pr);P.stars-=pr;P.items[k]=Math.min(99,(P.items[k]|0)+q)}
- else if(a==='tint'){const i=+b.dataset.i,pr=TINTS[i][3];if(!P.ownT.includes(i)){if(P.stars<pr)return toast('Не хватает Stars');P.stars-=pr;P.ownT.push(i)}P.tint=i}
+ else if(a==='tint'){const i=+b.dataset.i,pr=TINTS[i][3];if(!P.ownT.includes(i)){if(P.stars<pr)return toast('Не хватает Stars');P.stars-=pr;P.ownT.push(i)}P.tint=i;P.raw=0}
  else if(a==='buy'||a==='use'){const i=+b.dataset.i;if(a==='buy'){const pr=CARS[i].p;if(P.stars<pr)return toast('Не хватает Stars: нужно '+pr);P.stars-=pr;if(!P.cars.includes(i))P.cars.push(i);if(!P.own.includes(CARS[i].col))P.own.push(CARS[i].col)}selectCar(i);pcar=i}
  else{const pr=UPG[a][2],l=P.up[a];if(l>=pr.length)return;if(P.stars<pr[l])return toast('Не хватает Stars: нужно '+pr[l]);P.stars-=pr[l];P.up[a]++}
  save();drawGarage();drawMenu();refresh3()};
@@ -424,8 +438,8 @@ function init3(){try{const cvs=$('g3');R3=new TH.WebGLRenderer({canvas:cvs,antia
 function gResize3(){if(!R3)return;const c=$('g3'),w=c.clientWidth,h=c.clientHeight;if(w<2||h<2)return;const ar=w/h;R3.setSize(w,h,false);CAM3.aspect=ar;
  CAM3.fov=Math.max(38,Math.min(80,2*Math.atan(.45/ar)*57.3));CAM3.position.set(0,2.4,ar<1?9:7.4);CAM3.lookAt(0,.8,0);CAM3.updateProjectionMatrix()}
 function disp3(g){g.userData.gone=1;if(g.userData.mats)g.userData.mats.forEach(m=>m.dispose());g.traverse(o=>{if(o.userData&&o.userData.keep)return;if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
-function refresh3(){if(!use3||!R3)return;const v=GV(),key=v.id+'|'+v.col+'|'+v.tint+'|'+v.liv+'|'+v.up.tire+v.up.susp+v.up.eng;if(key===cur3)return;cur3=key;
- if(CARG){POD.remove(CARG);disp3(CARG)}const c=parseInt(COLS[v.col][0].slice(1),16);CARG=build3(v.id,c,v.up,v.tint,v.liv);POD.add(CARG)}
+function refresh3(){if(!use3||!R3)return;const v=GV(),key=v.id+'|'+v.col+'|'+v.tint+'|'+v.liv+'|'+v.raw+'|'+v.up.tire+v.up.susp+v.up.eng;if(key===cur3)return;cur3=key;
+ if(CARG){POD.remove(CARG);disp3(CARG)}const c=parseInt(COLS[v.col][0].slice(1),16);CARG=build3(v.id,c,v.up,v.tint,v.liv,v.raw);POD.add(CARG)}
 let TXC=null;
 function tx3(){if(TXC)return TXC;const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new TH.CanvasTexture(c);t.wrapS=t.wrapT=TH.RepeatWrapping;t.encoding=TH.sRGBEncoding;return t};
  const flake=mk(128,128,(x,w,h)=>{x.fillStyle='#f6f6f6';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){const v=200+Math.random()*55|0;x.fillStyle='rgba('+v+','+v+','+v+',.55)';x.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}for(let i=0;i<400;i++){x.fillStyle='rgba(120,120,120,.18)';x.fillRect(Math.random()*w,Math.random()*h,1,1)}});flake.repeat.set(3,3);   // металлик-хлопья: цвет краски умножается на текстуру
@@ -468,7 +482,7 @@ function CAB6(id){if(id==6)return[['m',-1.5,.62],['q',-.85,1.06,-.1,1.03],['l',.
  if(id==9)return[['m',-.3,.52],['l',.2,.84],['l',.7,.86],['l',1.2,.34]];
  if(id==10)return[['m',-.3,.58],['q',.1,.98,.6,.95],['q',1.1,.9,1.5,.42]];
  return[['m',-.1,.57],['l',.35,.97],['l',.9,.99],['l',1.45,.38]]}
-function build3(id,col,up,tint,liv){if(id===11)return buildNoir(col,liv);if(id===5)return buildF1(col,up,tint);const T3=TH,g=new T3.Group(),bg=new T3.Group(),
+function build3(id,col,up,tint,liv,raw){if(id===11)return buildGlb(id,col,tint,liv,raw);if(id===5)return buildF1(col,up,tint);const T3=TH,g=new T3.Group(),bg=new T3.Group(),
  M=(c,o)=>new T3.MeshStandardMaterial(Object.assign({color:c,metalness:.5,roughness:.35},o)),
  body=new T3.MeshPhysicalMaterial({color:col,map:tx3().flake,metalness:.15,roughness:.38,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:.45}),
  TI=TINTS[tint|0]||TINTS[0],glass=new T3.MeshStandardMaterial({color:TI[1],metalness:.2,roughness:.05,transparent:true,opacity:TI[2],envMapIntensity:.8}),dark=M(0x0d0d14,{metalness:.2,roughness:.6,map:tx3().carbon}),rub=M(0x16161c,{metalness:0,roughness:.95,map:tx3().tread,bumpMap:tx3().tread,bumpScale:.6}),chrome=M(0xe0e4ee,{metalness:1,roughness:.15}),
@@ -556,7 +570,7 @@ function build3(id,col,up,tint,liv){if(id===11)return buildNoir(col,liv);if(id==
    for(const s of[-1,1]){P3(B(.04,.5,.55),dark,s*(w2-.05),D.belt+.4,-L2+.1);P3(B(.05,.5,.08),dark,s*.5,D.belt+.4,-L2+.1);
     for(let j=0;j<3;j++)P3(B(.04,.22,.04),gm,s*(w2-.3-.12*j),D.hood+.12,L2-.3,m=>m.rotation.z=s*.3);                                                    // световые лезвия DRL
     P3(B(.5,.03,1),dark,s*.8,D.R+.52,D.wz);P3(B(.5,.02,.03),gm,s*.8,D.R+.535,D.wz+.5);P3(B(.04,.12,.5),dark,s*(w2+.04),D.belt-.1,.2)}}                    // воздушные каналы, NACA
-  }   // BK-NOIR теперь загружается из GLB (buildNoir)
+  }   // BK-NOIR теперь загружается из GLB (buildGlb)
  for(const s of[-1,1]){const sx=s*(w2+.046);                                                                         // рельеф: линия характера, стыки и ручки дверей, молдинги, обводка арок, ПТФ
   P3(B(.012,.014,D.L*.78),dark,sx,D.belt-.13,0);
   for(const zz of[D.f0-.1,(D.f0+D.r0)/2,D.r0+.18])P3(B(.012,.46,.012),dark,sx,D.belt-.28,zz);
@@ -566,7 +580,7 @@ function build3(id,col,up,tint,liv){if(id===11)return buildNoir(col,liv);if(id==
  P3(B(.5,.12,.02),M(0xf2f2f2,{metalness:0,roughness:.6}),0,D.cl+.34,-L2-.05);P3(S(.03,.045,.12),dark,0,D.rf+.04,D.r0+.55);   // номер и антенна-плавник
  P3(new T3.CircleGeometry(1,24),new T3.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22}),0,.012,0,m=>{m.name='shd';m.rotation.x=-Math.PI/2;m.scale.set(D.w*.62,D.L*.56,1)},g);   // мягкая тень
  for(const s of[-1,1]){const fm=new T3.Mesh(new T3.ConeGeometry(.09,.5,8),M(0xffa020,{emissive:0xff8a10,emissiveIntensity:2}));fm.name='flm';fm.visible=false;fm.rotation.x=-Math.PI/2;fm.position.set(s*.4,D.cl+.07,-L2-.3);g.add(fm)}   // вспышка выхлопа
- bg.position.y=-.03*up.susp;g.add(bg);const SK=id==11?1.2:1;g.scale.setScalar(SK);g.userData.hl=D.L/2*SK;g.userData.sw=w2*SK;g.userData.wz=D.wz*SK;return g}
+ bg.position.y=-.03*up.susp;g.add(bg);const SK=id==11?1.2:1;g.scale.setScalar(SK);g.userData.hl=D.L/2*SK;g.userData.sw=w2*SK;g.userData.wz=D.wz*SK;if(GLB[id])attachGlb(g,id,col,tint,liv,raw);return g}
 const gc=$('gc'),G2=gc.getContext('2d');
 function gResize(){const d=Math.min(devicePixelRatio||1,2);gc.width=Math.max(2,gc.clientWidth*d|0);gc.height=Math.max(2,gc.clientHeight*d|0)}
 addEventListener('resize',()=>{gResize();gResize3()});
@@ -645,7 +659,7 @@ function initRace3(){if(R3R){U3R=true;buildPlayer3();return}
   c.addEventListener('webglcontextlost',ev=>{ev.preventDefault();U3R=false;c.style.display='none'});
   U3R=true;buildPlayer3()}catch(e){console.error(e);R3R=null;U3R=false}})}
 function mk3(h,m){const o={h,m,wh:[],fl:[],st:[],tl:null};m.traverse(n=>{if(n.name==='shd')n.visible=false;if(n.name==='whl')o.wh.push(n);else if(n.name==='flm')o.fl.push(n);else if(n.name==='stf')o.st.push(n);else if(n.isMesh&&n.material&&n.material.name==='tail')o.tl=n.material});return o}
-function buildPlayer3(){if(!R3R)return;clearRace3();const m=build3(P.car|0,parseInt(COLS[P.col][0].slice(1),16),P.up,P.tint,P.liv|0),h=new TH.Group();m.rotation.y=Math.PI;h.add(m);SC3R.add(h);RPL=mk3(h,m)}
+function buildPlayer3(){if(!R3R)return;clearRace3();const m=build3(P.car|0,parseInt(COLS[P.col][0].slice(1),16),P.up,P.tint,P.liv|0,P.raw|0),h=new TH.Group();m.rotation.y=Math.PI;h.add(m);SC3R.add(h);RPL=mk3(h,m)}
 function clearRace3(){if(!SC3R)return;if(RPL){SC3R.remove(RPL.h);disp3(RPL.h);RPL=null}for(const k in RR)SC3R.remove(RR[k].h);RR={}}
 function rv3(r){let o=RR[r.id];if(o)return o;if(!RBASE)RBASE=build3(0,0xb0b4bc,{tire:0,susp:0,eng:0},0);
  const m=RBASE.clone(true),c=new TH.Color(COL[r.ci%4]);m.traverse(n=>{if(n.isMesh&&n.material&&n.material.name==='body'){n.material=n.material.clone();n.material.color.copy(c)}});
@@ -723,36 +737,54 @@ $('adbox').onclick=e=>{if(e.target.closest('[data-tg]')){adOpen=!adOpen;drawAdmi
  P.stars=Math.max(0,P.stars|0);save();drawMenu();drawAdmin();toast('Готово')};
 $('adgo').onclick=()=>{const v=$('adpin').value;if(v===ADMIN_PIN){adminOK=true;adminPin=v;$('adpin').value='';drawAdmin();conn(()=>tx({t:'ap',pin:adminPin}))}else toast('Неверный PIN')};
 $('adb').onclick=()=>{show('admin');drawAdmin()};$('adback').onclick=()=>{adminOK=false;adminPin='';show('prof')};
-// ===== BK-NOIR: 3D-модель из GLB (CC BY 4.0, Sloftm_Carz), с заглушкой на время загрузки/при ошибке =====
-let NOIR=null,NOIRS=0,noirQ=[];const NOIR_YAW=0,NOIR_LEN=5.8;                                   // NOIRS: 0 не грузили, 1 грузим, 2 готово, -1 ошибка; NOIR_YAW — ручная поправка поворота (рад)
+// ===== реестр GLB-моделей (CC BY 4.0): загрузка, снимок материалов, роли, окрас/тонировка/сброс =====
+const GLB={
+ 9:{url:'/pagani_zonda_r_2000.glb',len:5.4,yaw:0,title:'Pagani_Zonda_R_2000',link:'https://skfb.ly/opMxC',by:'Hikan'},
+ 10:{url:'/nissan_gt-r_lm_nismo.glb',len:5.6,yaw:0,title:'Nissan GT-R LM Nismo',link:'https://skfb.ly/ptBCI',by:'JUSTGAME'},
+ 11:{url:'/bugatti-noir.glb',len:5.8,yaw:0,title:'Bugatti Bolide Free 3D |  Low Poly - Low Details',link:'https://skfb.ly/oTwFt',by:'Sloftm_Carz'}};    // yaw — ручная поправка поворота (рад)
+const GLBS={};
 function loadGLTFLib(cb){if(window.THREE&&THREE.GLTFLoader)return cb(true);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';sc.onload=()=>cb(!!(window.THREE&&THREE.GLTFLoader));sc.onerror=()=>cb(false);document.head.appendChild(sc)}
-function loadNoir(cb){if(NOIRS===2)return cb(true);if(NOIRS===-1)return cb(false);noirQ.push(cb);if(NOIRS===1)return;NOIRS=1;
- const fail=()=>{if(NOIRS===2)return;NOIRS=-1;noirQ.splice(0).forEach(f=>f(false))};
- try{loadGLTFLib(ok=>{if(!ok)return fail();try{new THREE.GLTFLoader().load('/bugatti-noir.glb',gl=>{try{NOIR=normNoir(gl.scene);NOIRS=2;noirQ.splice(0).forEach(f=>f(true))}catch(e){console.error(e);fail()}},undefined,e=>{console.error(e);fail()})}catch(e){console.error(e);fail()}})}catch(e){fail()}
- setTimeout(()=>{if(NOIRS===1)fail()},25000)}
-function normNoir(sc){const T3=window.THREE,wrap=new T3.Group();wrap.add(sc);sc.updateMatrixWorld(true);let box=new T3.Box3().setFromObject(wrap),sz=box.getSize(new T3.Vector3());
+function loadGlb(id,cb){const S=GLBS[id]||(GLBS[id]={st:0,q:[],root:null});if(S.st===2)return cb(true);if(S.st===-1)return cb(false);S.q.push(cb);if(S.st===1)return;S.st=1;     // st: 0 не грузили, 1 грузим, 2 готово, -1 ошибка
+ const fail=()=>{if(S.st===2)return;S.st=-1;S.q.splice(0).forEach(f=>f(false))};
+ try{loadGLTFLib(ok=>{if(!ok)return fail();try{new THREE.GLTFLoader().load(GLB[id].url,gl=>{try{S.root=normGlb(gl.scene,GLB[id]);classifyGlb(S.root);S.st=2;S.q.splice(0).forEach(f=>f(true))}catch(e){console.error(e);fail()}},undefined,e=>{console.error(e);fail()})}catch(e){console.error(e);fail()}})}catch(e){fail()}
+ setTimeout(()=>{if(S.st===1)fail()},25000)}
+function normGlb(sc,cfg){const T3=window.THREE,wrap=new T3.Group();wrap.add(sc);sc.updateMatrixWorld(true);let box=new T3.Box3().setFromObject(wrap),sz=box.getSize(new T3.Vector3());
  if(sz.x>sz.z)sc.rotation.y=-Math.PI/2;                                                       // длинная ось → Z (нос машины должен смотреть в +Z)
  wrap.updateMatrixWorld(true);box=new T3.Box3().setFromObject(wrap);
- let sum=0,cnt=0;const hiY=box.min.y+(box.max.y-box.min.y)*.7,v=new T3.Vector3();                  // высокая часть (крыло/плавник) обычно сзади
+ let sum=0,cnt=0;const hiY=box.min.y+(box.max.y-box.min.y)*.7,v=new T3.Vector3();                  // высокая часть (крыло/кабина) обычно сзади
  wrap.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position){const pa=o.geometry.attributes.position;o.updateWorldMatrix(true,false);for(let i=0;i<pa.count;i+=3){v.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);if(v.y>hiY){sum+=v.z;cnt++}}}});
- wrap.rotation.y=(cnt&&sum/cnt>(box.min.z+box.max.z)/2?Math.PI:0)+NOIR_YAW;wrap.updateMatrixWorld(true);
- box=new T3.Box3().setFromObject(wrap);sz=box.getSize(new T3.Vector3());const ctr=box.getCenter(new T3.Vector3()),k=NOIR_LEN/Math.max(sz.z,.01),root=new T3.Group();
- wrap.position.set(-ctr.x,-box.min.y,-ctr.z);root.add(wrap);root.scale.setScalar(k);                // масштаб; низ колёс ровно на y=0
+ wrap.rotation.y=(cnt&&sum/cnt>(box.min.z+box.max.z)/2?Math.PI:0)+(cfg.yaw||0);wrap.updateMatrixWorld(true);
+ box=new T3.Box3().setFromObject(wrap);sz=box.getSize(new T3.Vector3());const ctr=box.getCenter(new T3.Vector3()),k=cfg.len/Math.max(sz.z,.01),root=new T3.Group();
+ wrap.position.set(-ctr.x,-box.min.y,-ctr.z);root.add(wrap);root.scale.setScalar(k);                // масштаб; низ колёс ровно на y=0 (посадка без зазора)
  wrap.traverse(o=>{if(o.isMesh)o.userData.keep=true});root.userData={hl:sz.z*k/2,sw:sz.x*k/2,wz:sz.z*k*.3};return root}
-function paintNoir(root,col,liv){const T3=window.THREE,cnt=new Map(),bad=/glass|window|wind|lens|light|lamp|tire|tyre|rubber|wheel|rim|disc|chrome|steel|brake/;
- root.traverse(o=>{if(o.isMesh&&o.material&&o.geometry){const m=Array.isArray(o.material)?o.material[0]:o.material,g=o.geometry;cnt.set(m,(cnt.get(m)||0)+((g.index?g.index.count:g.attributes.position.count)/3))}});
- let best=null,bc=0;cnt.forEach((c,m)=>{if(bad.test((m.name||'').toLowerCase()))return;if(c>bc){bc=c;best=m}});if(!best)return[];
- const paint=new T3.MeshPhysicalMaterial({color:col,metalness:.3,roughness:.32,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:.55,normalMap:best.normalMap||null});paint.name='body';if(liv)applyLiv(paint,liv);
- const near=m=>m.color&&best.color&&!bad.test((m.name||'').toLowerCase())&&Math.abs(m.color.r-best.color.r)+Math.abs(m.color.g-best.color.g)+Math.abs(m.color.b-best.color.b)<.18,f=m=>(m===best||near(m))?paint:m;
- root.traverse(o=>{if(o.isMesh&&o.material)o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)});return[paint]}
-function buildNoir(col,liv){const T3=TH,g=new T3.Group(),ph=new T3.Group(),M=(c,o)=>new T3.MeshStandardMaterial(Object.assign({color:c,metalness:.4,roughness:.4},o)),bm=M(col,{metalness:.3,roughness:.35});
- bm.name='body';g.userData={hl:3,sw:1.2,wz:1.7,mats:[bm]};                                       // временная заглушка: плавный низкий силуэт + колёса
+function classifyGlb(root){const mats=new Map(),hsl={h:0,s:0,l:0};                              // снимок исходных материалов и роли: кузов / стёкла / колёса / акценты
+ root.traverse(o=>{if(o.isMesh&&o.material&&o.geometry){const arr=Array.isArray(o.material)?o.material:[o.material],g=o.geometry,tri=(g.index?g.index.count:g.attributes.position.count)/3;arr.forEach(m=>mats.set(m,(mats.get(m)||0)+tri/arr.length))}});
+ const st={},roles={},nm=m=>(m.name||''),isGlass=m=>/glass|window|wind|lens|visor|cockpit|canopy/i.test(nm(m))||(m.transparent&&m.opacity<.95),isWheel=m=>/tire|tyre|rubber|wheel|rim|disc|alloy|hub/i.test(nm(m)),
+  isAcc=m=>{if(/light|lamp|led|neon|emi|accent|logo|badge|chrome|detail|trim|carbon|exhaust|grill|mesh|brake|caliper|sticker|decal/i.test(nm(m)))return true;
+   if(m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>.15&&m.emissiveIntensity>0)return true;
+   if(m.color){m.color.getHSL(hsl);if(hsl.s>.55&&hsl.l>.3&&((hsl.h>.78&&hsl.h<.97)||(hsl.h>.45&&hsl.h<.56)))return true}return false};      // розовые и неоновые детали не красим
+ mats.forEach((tri,m)=>{st[m.uuid]={name:nm(m),color:m.color?m.color.getHex():0,opacity:m.opacity,transparent:!!m.transparent,metalness:m.metalness,roughness:m.roughness,map:!!m.map};
+  roles[m.uuid]=isGlass(m)?'glass':isWheel(m)?'wheel':isAcc(m)?'accent':'other'});
+ let best=null,bc=0;mats.forEach((tri,m)=>{if(roles[m.uuid]==='other'&&tri>bc){bc=tri;best=m}});
+ if(!best)mats.forEach((tri,m)=>{if(roles[m.uuid]==='accent'&&tri>bc){bc=tri;best=m}});
+ if(best)mats.forEach((tri,m)=>{if((roles[m.uuid]==='other'||m===best)&&(m===best||(m.color&&best.color&&Math.abs(m.color.r-best.color.r)+Math.abs(m.color.g-best.color.g)+Math.abs(m.color.b-best.color.b)<.2)))roles[m.uuid]='body'});
+ root.userData.baseMaterialState=st;root.userData.roles=roles}
+function lookGlb(car,src,col,tint,liv,raw){const T3=window.THREE,roles=src.userData.roles||{},cache=new Map(),mats=[];
+ if(raw)return mats;                                                                          // «заводской вид»: исходные материалы GLB без изменений
+ const TI=TINTS[tint|0]||TINTS[0],f=m=>{if(cache.has(m))return cache.get(m);let r=m;const role=roles[m.uuid];
+  if(role==='body'){r=new T3.MeshPhysicalMaterial({color:col,metalness:.35,roughness:.3,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:.6,normalMap:m.normalMap||null});r.name='body';if(liv)applyLiv(r,liv);mats.push(r)}     // красим только кузов: без исходной текстуры цвета, чтобы оттенок не серел
+  else if(role==='glass'&&(tint|0)>0){r=m.clone();r.color=new T3.Color(TI[1]);r.transparent=true;r.opacity=Math.min(.95,Math.max(.35,TI[2]));r.depthWrite=false;mats.push(r)}                                   // тонировка меняет только стёкла
+  cache.set(m,r);return r};
+ car.traverse(o=>{if(o.isMesh&&o.material)o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)});return mats}
+function dispObj(o){o.traverse(n=>{if(n.userData&&n.userData.keep)return;if(n.geometry)n.geometry.dispose();if(n.material)(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>m.dispose())})}
+function attachGlb(g,id,col,tint,liv,raw){loadGlb(id,ok=>{if(g.userData.gone||!ok)return;try{const S=GLBS[id],car=S.root.clone(true),mats=lookGlb(car,S.root,col,tint,liv,raw);
+  [...g.children].forEach(c=>{g.remove(c);dispObj(c)});g.add(car);g.scale.setScalar(1);g.userData.mats=(g.userData.mats||[]).concat(mats);Object.assign(g.userData,S.root.userData)}catch(e){console.error(e)}})}   // при ошибке остаётся запасная модель
+function buildGlb(id,col,tint,liv,raw){const T3=TH,g=new T3.Group(),ph=new T3.Group(),M=(c,o)=>new T3.MeshStandardMaterial(Object.assign({color:c,metalness:.4,roughness:.4},o)),bm=M(col,{metalness:.3,roughness:.35});
+ bm.name='body';g.userData={hl:3,sw:1.2,wz:1.7,mats:[bm]};                                       // запасная модель на время загрузки или при ошибке: плавный низкий силуэт
  const a=new T3.Mesh(new T3.SphereGeometry(1,20,14),bm);a.scale.set(1,.3,2.8);a.position.y=.55;ph.add(a);
  const c=new T3.Mesh(new T3.SphereGeometry(1,16,12),M(0x10162b,{metalness:.8,roughness:.1}));c.scale.set(.6,.28,1.1);c.position.set(0,.85,-.2);ph.add(c);
  for(const sx of[-1,1])for(const sz of[-1,1]){const w=new T3.Mesh(new T3.CylinderGeometry(.38,.38,.35,18),M(0x15161a,{roughness:.9}));w.rotation.z=Math.PI/2;w.position.set(sx*.95,.38,sz*1.7);ph.add(w)}
- g.add(ph);
- loadNoir(ok=>{if(g.userData.gone||!ok||!NOIR)return;try{const car=NOIR.clone(true),mats=paintNoir(car,col,liv);g.remove(ph);ph.traverse(o=>{if(o.geometry)o.geometry.dispose()});g.add(car);g.userData.mats=(g.userData.mats||[]).concat(mats);Object.assign(g.userData,NOIR.userData)}catch(e){console.error(e)}});
- return g}
+ g.add(ph);attachGlb(g,id,col,tint,liv,raw);return g}
 // ===== эксклюзивные окрасы: узоры строятся в шейдере краски по координатам кузова =====
 const LIVS=[null,{n:'Гоночная ливрея',p:600,c1:[1,1,1],c2:[.83,.09,.12]},{n:'Карбон',p:900,c1:[.03,.03,.04],c2:[.6,.6,.65]},{n:'Неон',p:1200,c1:[.22,.94,1],c2:[1,.17,.84]},{n:'Геометрия',p:900,c1:[1,.76,.1],c2:[.1,.1,.12]}];
 const GLS=['',
@@ -760,7 +792,7 @@ const GLS=['',
 diffuseColor.rgb=mix(diffuseColor.rgb,uC1,clamp(st,0.,1.));diffuseColor.rgb=mix(diffuseColor.rgb,uC2,sd);`,
 `float wv=mod(floor(vLP.x*14.)+floor(vLP.y*14.)+floor(vLP.z*14.),2.);vec3 cb=mix(vec3(.025),vec3(.07),wv);float ac=clamp(step(vLP.y,.26)+step(abs(abs(vLP.x)-.7),.02),0.,1.);
 diffuseColor.rgb=mix(cb,uC2*diffuseColor.rgb*1.4,ac);`,
-`float l1=step(abs(abs(vLP.x)-.55),.012);float l2=step(abs(vLP.y-.36),.012)*step(.85,abs(vLP.x));float l3=step(abs(vLP.x),.012);diffuseColor.rgb=diffuseColor.rgb*.18;`,
+`float l1=step(abs(abs(vLP.x)-.55),.012);float l2=step(abs(vLP.y-.36),.012)*step(.85,abs(vLP.x));float l3=step(abs(vLP.x),.012);diffuseColor.rgb=diffuseColor.rgb*.5;`,
 `float ga=abs(fract((vLP.z+vLP.x)*2.2)-.5),gb=abs(fract((vLP.z-vLP.x)*2.2)-.5),gc=abs(fract((vLP.z+vLP.y)*2.2)-.5),gd=abs(fract((vLP.z-vLP.y)*2.2)-.5);float ln=step(min(min(ga,gb),min(gc,gd)),.035);
 diffuseColor.rgb=mix(diffuseColor.rgb*.8,uC1,ln);`];
 const GLE=['','','','totalEmissiveRadiance+=uC1*(l1+l3)*1.6+uC2*l2*1.6;',''];
@@ -768,7 +800,20 @@ function applyLiv(mat,k){const L=LIVS[k];if(!L)return;mat.customProgramCacheKey=
  mat.onBeforeCompile=sh=>{sh.uniforms.uC1={value:new TH.Vector3(L.c1[0],L.c1[1],L.c1[2])};sh.uniforms.uC2={value:new TH.Vector3(L.c2[0],L.c2[1],L.c2[2])};
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=position;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLP;uniform vec3 uC1;uniform vec3 uC2;').replace('#include <color_fragment>','#include <color_fragment>\n'+GLS[k]).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+GLE[k])}}
-P.ownL=Array.isArray(P.ownL)?P.ownL.filter(i=>i>=0&&i<5):[0];if(!P.ownL.includes(0))P.ownL.push(0);P.liv=(P.car>=9&&P.ownL.includes(P.liv|0))?P.liv|0:0;
+P.ownL=Array.isArray(P.ownL)?P.ownL.filter(i=>i>=0&&i<5):[0];if(!P.ownL.includes(0))P.ownL.push(0);P.liv=(P.car>=9&&P.ownL.includes(P.liv|0))?P.liv|0:0;P.raw=P.raw|0;
+// ===== тактильные эффекты: haptic, свет под пальцем, магнитные капсулы =====
+const hap=e=>{try{if(tg&&tg.HapticFeedback&&e.target.closest&&e.target.closest('.b,.mc,#nav button'))tg.HapticFeedback.impactOccurred('light')}catch(x){}};
+const glSet=(t,e)=>{const r=t.getBoundingClientRect();t.style.setProperty('--x',(e.clientX-r.left)+'px');t.style.setProperty('--y',(e.clientY-r.top)+'px')};
+addEventListener('pointerdown',e=>{hap(e);const t=e.target.closest&&e.target.closest('.b,.mc');if(t){glSet(t,e);t.classList.add('gl')}},{passive:true});
+addEventListener('pointermove',e=>{const t=document.querySelector('.gl');if(t)glSet(t,e)},{passive:true});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>document.querySelectorAll('.gl').forEach(t=>t.classList.remove('gl')),{passive:true}));
+document.querySelectorAll('.cap').forEach(el=>{const ct=el.querySelector('.ct');let tx=0,ty=0,cx=0,cy=0,run=0,down=false;
+ const loop=()=>{cx+=(tx-cx)*.15;cy+=(ty-cy)*.15;el.style.transform='translate('+cx+'px,'+cy+'px) scale('+(down?.96:1)+')';if(ct)ct.style.transform='translate('+cx*.45+'px,'+cy*.45+'px)';
+  if(!tx&&!ty&&Math.abs(cx)<.05&&Math.abs(cy)<.05){run=0;el.style.transform=down?'scale(.96)':'';if(ct)ct.style.transform='';return}run=requestAnimationFrame(loop)};
+ const kick=()=>{if(!run)run=requestAnimationFrame(loop)};
+ addEventListener('pointermove',e=>{if(el.offsetParent===null)return;const r=el.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy);
+  if(d<160&&d>0){const k=8*Math.tanh(d/90);tx=dx/d*k;ty=dy/d*k}else{tx=0;ty=0}kick()},{passive:true});
+ el.addEventListener('pointerdown',()=>{down=true;kick()});['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,()=>{down=false;kick()}))});
 // ===== расходники: буст и банановая кожура =====
 let bstT=0,bstCD=0,bstUsed=0,trapCD=0,trapUsed=0,slipT=0,slipDir=1,TRAPS=[],finSp=0;
 P.items=Object.assign({boost:0,trap:0},P.items&&typeof P.items==='object'?P.items:{});['boost','trap'].forEach(k=>P.items[k]=Math.max(0,Math.min(99,P.items[k]|0)));
@@ -818,7 +863,7 @@ $('pcb').onclick=e=>{const b=e.target.closest('[data-fa]');if(!b)return;if(b.dat
 $('tl').addEventListener('click',e=>{const r=e.target.closest('[data-pid]');if(r)openCard(r.dataset.pid)});
 // ===== Тусовочный остров: свободная 3D-карта до 10 игроков =====
 let ISN=0,isPoll=0,IS=null;
-const colHex=i=>parseInt(COLS[Math.max(0,Math.min(COLS.length-1,i|0))][0].slice(1),16),isApp=()=>({car:P.car|0,col:P.col|0,tint:P.tint|0,liv:P.liv|0,up:[P.up.tire|0,P.up.susp|0,P.up.eng|0]});
+const colHex=i=>parseInt(COLS[Math.max(0,Math.min(COLS.length-1,i|0))][0].slice(1),16),isApp=()=>({car:P.car|0,col:P.col|0,tint:P.tint|0,liv:P.liv|0,raw:P.raw|0,up:[P.up.tire|0,P.up.susp|0,P.up.eng|0]});
 const BOTS=[{id:'b1',car:3,col:2,k:0},{id:'b2',car:2,col:5,k:1},{id:'b3',car:1,col:3,k:2}];
 function botPos(k,t){if(k===0){const a=t*.14;return[129*Math.sin(a),129*Math.cos(a),Math.atan2(Math.cos(a),-Math.sin(a))]}
  if(k===1){const f=t*.5;return[-170+32*Math.sin(f),20*Math.sin(2*f),Math.atan2(32*Math.cos(f),40*Math.cos(2*f))+.4*Math.sin(f*3)]}
@@ -833,7 +878,7 @@ function mkEnv(R,SC){try{const e=document.createElement('canvas');e.width=512;e.
  const tx_=new TH.CanvasTexture(e);tx_.mapping=TH.EquirectangularReflectionMapping;const pg=new TH.PMREMGenerator(R);SC.environment=pg.fromEquirectangular(tx_).texture;pg.dispose();tx_.dispose()}catch(er){console.error(er)}}
 function lbl(t){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='bold 30px system-ui';x.textAlign='center';x.lineWidth=6;x.strokeStyle='rgba(0,0,0,.65)';x.strokeText(t,128,44);x.fillStyle='#fff';x.fillText(t,128,44);
  const sp=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),depthTest:false}));sp.scale.set(6,1.5,1);sp.position.y=3.6;return sp}
-function isCar(a,nm){const m=build3(a.car|0,colHex(a.col),{tire:a.up[0]|0,susp:a.up[1]|0,eng:a.up[2]|0},a.tint|0,a.liv|0),h=new TH.Group();h.add(m);const o=mk3(h,m);
+function isCar(a,nm){const m=build3(a.car|0,colHex(a.col),{tire:a.up[0]|0,susp:a.up[1]|0,eng:a.up[2]|0},a.tint|0,a.liv|0,a.raw|0),h=new TH.Group();h.add(m);const o=mk3(h,m);
  const sh=new TH.Mesh(new TH.CircleGeometry(2.3,20),new TH.MeshBasicMaterial({color:0,transparent:true,opacity:.5,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.04;h.add(sh);h.add(lbl(nm));IS.SC.add(h);return o}
 function addIslP(p){if(!IS||!p||!p.a)return;IS.oth.set(p.id,{id:p.id,name:p.name,o:isCar(p.a,dn(p.name)),x:0,z:0,h:0,tx:0,tz:0,th:0,tv:0,ty:0,init:false,sp:0})}
 function delIslP(id){const o=IS&&IS.oth.get(id);if(!o)return;IS.SC.remove(o.o.h);disp3(o.o.h);IS.oth.delete(id)}
@@ -842,7 +887,7 @@ function initIsland(){const c=$('i3'),R=new TH.WebGLRenderer({canvas:c,antialias
  SC.add(new TH.HemisphereLight(0xcfe8ff,0x4a7a3a,.5));const dl=new TH.DirectionalLight(0xfff0d0,1.3);dl.position.set(120,200,80);SC.add(dl);
  const cam=new TH.PerspectiveCamera(62,1,.5,1500);IS={R,SC,cam,oth:new Map(),obs:[],cones:[],ramps:[],boosts:[],run:false,drag:0,coA:0,coE:.35,coD:13,idle:0,cx:0,cz:0,cy:0};
  c.addEventListener('pointerdown',e=>{IS.drag=1;IS.lx=e.clientX;IS.ly=e.clientY;IS.idle=0;try{c.setPointerCapture(e.pointerId)}catch(x){}});
- c.addEventListener('pointermove',e=>{if(!IS.drag)return;IS.coA+=(e.clientX-IS.lx)*.008;IS.coE=Math.max(.05,Math.min(1.35,IS.coE+(e.clientY-IS.ly)*.005));IS.lx=e.clientX;IS.ly=e.clientY;IS.idle=0});
+ c.addEventListener('pointermove',e=>{if(!IS.drag)return;IS.coA-=(e.clientX-IS.lx)*.008;IS.coE=Math.max(.05,Math.min(1.35,IS.coE+(e.clientY-IS.ly)*.005));IS.lx=e.clientX;IS.ly=e.clientY;IS.idle=0});
  ['pointerup','pointercancel'].forEach(n=>c.addEventListener(n,()=>{IS.drag=0}));
  c.addEventListener('wheel',e=>{IS.coD=Math.max(6,Math.min(26,IS.coD+e.deltaY*.01));e.preventDefault()},{passive:false});
  buildWorld()}
@@ -894,13 +939,14 @@ function islStep(dt,ts){const s=IS,p=s.p,steer=(K.r?1:0)-(K.l?1:0),gas=K.gas||P.
  s.obs.forEach(o=>hit(o.x,o.z,o.r,1));s.bots.forEach(b=>hit(b.x,b.z,1.9,.8));s.oth.forEach(o=>hit(o.x,o.z,1.9,.8));
  s.cones.forEach(c=>{const dx=c.x-p.x,dz=c.z-p.z,d=Math.hypot(dx,dz);if(d<2.5&&d>1e-4){const sp=Math.hypot(p.vx,p.vz);c.vx=dx/d*(sp*.9+3);c.vz=dz/d*(sp*.9+3);p.vx*=.995;p.vz*=.995}c.x+=c.vx*dt;c.z+=c.vz*dt;const f=Math.exp(-2.2*dt);c.vx*=f;c.vz*=f});
  const wasR=p.onR;p.onR=false;
- s.ramps.forEach(r=>{if(p.air)return;const sn=Math.sin(r.h),cs=Math.cos(r.h),dx=p.x-r.x,dz=p.z-r.z,lf=dx*sn+dz*cs,lr=dx*cs-dz*sn,aw=Math.abs(lr),hw=r.w/2,rh=1.8*(Math.max(-6,Math.min(6,lf))+6)/12;
-  if(aw<hw&&lf>-6&&lf<6&&(wasR||lf<2)){p.onR=true;p.iy+=(rh-p.iy)*Math.min(1,16*dt)}                                                      // плавный подъём по склону
-  else if(wasR&&lf>=6&&aw<hw+1){const al=p.vx*sn+p.vz*cs;p.air=true;p.iy=Math.max(p.iy,1.7);p.ivy=Math.max(3,al*.2+2);sfx('boost')}     // вылет: подброс по дуге, дальше гравитация
-  else if(wasR){p.air=true;p.ivy=0}
-  else if(aw<hw+.9&&lf>-6&&lf<7&&p.iy<.4&&(aw>=hw||lf>=2)){const px_=hw+.9-aw,pz_=7-lf;                                                     // удар сбоку или сзади: мягкое выталкивание
-   if(aw>=hw||px_<pz_){const sg=lr>=0?1:-1;p.x+=cs*sg*px_;p.z-=sn*sg*px_;const vl=p.vx*cs-p.vz*sn;if(vl*sg<0){p.vx-=cs*vl;p.vz+=sn*vl}}
-   else{p.x+=sn*pz_;p.z+=cs*pz_;const vf=p.vx*sn+p.vz*cs;if(vf<0){p.vx-=sn*vf;p.vz-=cs*vf}}}});
+ s.ramps.forEach(r=>{if(p.air)return;const sn=Math.sin(r.h),cs=Math.cos(r.h),dx=p.x-r.x,dz=p.z-r.z,lf=dx*sn+dz*cs,lr=dx*cs-dz*sn,aw=Math.abs(lr),hw=r.w/2,rh=1.8*(lf+6)/12;   // высота рампы по локальным координатам (lf — вдоль, lr — поперёк)
+  if(aw<hw&&lf>-6&&lf<6){
+   if(wasR||p.iy>=rh-.5){p.onR=true;p.iy+=(rh-p.iy)*Math.min(1,16*dt)}                                                              // заезд снизу или сбоку на низкой части: следуем поверхности
+   else{const ds=hw-aw+.3,dh=6-lf+.3;                                                                                                  // стенка выше 0.5 (верх или бок): боковая граница, выталкиваем
+    if(ds<dh){const sg=lr>=0?1:-1;p.x+=cs*sg*ds;p.z-=sn*sg*ds;const vl=p.vx*cs-p.vz*sn;if(vl*sg<0){p.vx-=cs*vl;p.vz+=sn*vl}}
+    else{p.x+=sn*dh;p.z+=cs*dh;const vf=p.vx*sn+p.vz*cs;if(vf<0){p.vx-=sn*vf;p.vz-=cs*vf}}}}
+  else if(wasR&&lf>=6&&aw<hw+1){const al=p.vx*sn+p.vz*cs;p.air=true;p.iy=Math.max(p.iy,1.7);p.ivy=Math.max(3,al*.2+2);sfx('boost')}   // вылет с верхнего края: дуга и гравитация
+  else if(wasR){p.air=true;p.ivy=0}});
  s.boosts.forEach(b=>{const dx=p.x-b.x,dz=p.z-b.z,lf=dx*Math.sin(b.h)+dz*Math.cos(b.h),lr=dx*Math.cos(b.h)-dz*Math.sin(b.h);if(Math.abs(lr)<b.w/2&&Math.abs(lf)<b.l/2&&p.cd<=0){p.vx+=fx*18;p.vz+=fz*18;p.cd=1.5;p.boostT=1.2;sfx('boost')}});   // буст
  const sp2=Math.hypot(p.vx,p.vz);if(sp2>vmax*1.5){p.vx*=vmax*1.5/sp2;p.vz*=vmax*1.5/sp2}
  const dd=Math.hypot(p.x+170,p.z);p.inD=dd<44;const lat2=Math.abs(p.vx*rx+p.vz*rz);if(p.inD&&lat2>3&&sp2>8&&!p.air)p.pts+=lat2*sp2*.05*dt;                                  // дрифт-зона
