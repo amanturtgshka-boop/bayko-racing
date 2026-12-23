@@ -51,8 +51,8 @@ input{width:100%;padding:12px;border-radius:12px;border:1px solid #fff4;backgrou
 #gp{display:none;position:absolute;left:auto;right:0;width:50%;top:calc(env(safe-area-inset-top,0px) + 58px);bottom:calc(env(safe-area-inset-bottom,0px) + 70px);padding:0 10px 0 4px;overflow-y:auto;background:none}
 #garage.gm-tune #gp,#garage.gm-cars #gp{display:block}
 select{width:100%;padding:10px;border-radius:12px;background:#0006;color:#fff;border:1px solid #fff4;font:700 15px system-ui}
-#garage{background:radial-gradient(ellipse at 50% 36%,#5b6b86 0%,#3e4a61 46%,#262e3d 100%)}
-#garage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(0deg,#141a24dd,#141a2400)}
+#garage{background:radial-gradient(ellipse at 50% 36%,#2a1760 0%,#150c34 48%,#07041a 100%)}
+#garage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg,#07041add,#07041a00)}
 #gh{background:#151b27d9;color:#fff;border:1px solid #ffffff2a;box-shadow:0 4px 14px #0005}
 #gn{color:#f3f5f9;text-shadow:0 2px 10px #000a}#gn small{color:#c3cbdb}
 #gb{background:#151b27d9;color:#fff;border:1px solid #ffffff2a;box-shadow:0 4px 14px #0005}
@@ -140,6 +140,8 @@ html{-webkit-font-smoothing:antialiased}
 #nav button{position:relative;z-index:1}#nav .on2{background:none;box-shadow:none;color:#35e0ff}
 @keyframes niPop{0%{transform:scale(.7) translateY(3px)}55%{transform:scale(1.28) translateY(-3px)}100%{transform:scale(1)}}
 #nav button.pop .ni{display:inline-block;animation:niPop .45s cubic-bezier(.22,1,.36,1)}
+.s>*{flex-shrink:0}#pcard,#ptabs,.pt{flex:none}#pcard{min-height:112px}
+#g3{touch-action:none;cursor:grab}#g3:active{cursor:grabbing}
 </style></head><body>
 
 <div id="menu" class="s on">
@@ -198,7 +200,7 @@ html{-webkit-font-smoothing:antialiased}
   <div class="lb">🧾 ИСТОРИЯ АКТИВАЦИЙ</div><div id="pah" class="lst" style="max-width:none"></div></div>
  <div id="pt-set" class="pt">
   <div class="c"><div class="lb">👤 НИКНЕЙМ</div><input id="nm" maxlength="12" placeholder="Никнейм"></div>
-  <div class="c" style="display:grid;gap:8px"><div class="lb">🔊 ЗВУК И УПРАВЛЕНИЕ</div><div class="r"><button class="b g" id="sn"></button><button class="b g" id="au"></button></div><button class="b g" id="vb"></button></div>
+  <div class="c" style="display:grid;gap:8px"><div class="lb">🔊 ЗВУК И УПРАВЛЕНИЕ</div><div class="r"><button class="b g" id="sn"></button><button class="b g" id="au"></button></div><button class="b g" id="vb"></button><button class="b g" id="ld"></button></div>
   <div class="c"><div class="lb">🎨 ТЕМА ПРОФИЛЯ</div><div id="pth" class="sw" style="grid-template-columns:repeat(5,1fr)"></div></div>
   <button class="b g" id="adb">🔒 Админ-панель (по PIN)</button>
   <div class="c" id="cred" style="font-size:11px;line-height:1.45;color:#b9a8ff"></div></div>
@@ -315,7 +317,7 @@ function show(id){const prev=scr;scr=id;if(id!=='race')K.l=K.r=K.gas=K.brake=0;
  const act=id==='mode'?'menu':id;document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.s===act;if(on&&!b.classList.contains('on2')){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}b.classList.toggle('on2',on)});
  const a=SORD.indexOf(prev),c=SORD.indexOf(id),el=$(id);                                                          // fade + смещение по направлению переключения
  if(el&&a>=0&&c>=0&&a!==c){const cl=c>a?'in-r':'in-l';el.classList.remove('in-r','in-l');void el.offsetWidth;el.classList.add(cl);setTimeout(()=>el.classList.remove(cl),340)}
- placePill();if(id==='garage')setTimeout(()=>{if(scr==='garage'){gResize();gResize3()}},340)}
+ if(id==='prof')drawProf();placePill();if(id==='garage')setTimeout(()=>{if(scr==='garage'){gResize();gResize3()}},340)}
 let tt;function toast(s){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,2600)}
 const cdShow=x=>$('cd').textContent=x,nameOf=id=>{const p=room&&room.players.find(p=>p.id===id);return p?dn(p.name):'Игрок'};
 
@@ -388,7 +390,7 @@ function drawTop(){const me_=ST.id||'me',rows=TOP.map(r=>Object.assign({},r));le
  if(mine){mine.wins=Math.max(mine.wins|0,ST.wins|0);mine.races=Math.max(mine.races|0,ST.races|0);mine.finishes=Math.max(mine.finishes|0,ST.finishes|0)}
  rows.sort((a,b)=>(b.wins|0)-(a.wins|0)||(b.finishes|0)-(a.finishes|0)||(a.races|0)-(b.races|0));
  $('tl').innerHTML=rows.length?rows.slice(0,20).map((r,i)=>`<div class="c pr${r.id===me_?' me':''}" data-pid="${esc(r.id)}"><span>${i+1}. ${esc(r.name)}</span><b>🏆${r.wins|0} · ✅${r.finishes|0} · 🏁${r.races|0}</b></div>`).join(''):'<div class="c dim">Пока никто не финишировал</div>'}
-function drawProf(){const u=tu||{},ini=(P.name||'?').slice(0,2).toUpperCase();
+function drawProf(){const u=(tu&&typeof tu==='object')?tu:{},ini=((P.name||'?')+'?').slice(0,2).toUpperCase();
  $('av').innerHTML='<span>'+esc(ini)+'</span>'+(u.photo_url?`<img src="${esc(u.photo_url)}" onerror="this.remove()">`:'');
  $('pbl').textContent=P.stars|0;applyPth();$('pn').textContent=P.name;$('pu').textContent=u.username?'@'+u.username:'@username не указан';
  $('pid').textContent='Telegram ID: '+(u.id||'вне Telegram (гость)')+' · гость-ID: g'+gid;$('nm').value=P.name;
@@ -447,14 +449,14 @@ function GV(){const id=pcar,cur=id===P.car,t=cur?{up:P.up,col:P.col,tint:P.tint,
  return{id,col:t.col|0,tint:t.tint|0,liv:t.liv|0,raw:t.raw|0,up:t.up,tn:Object.assign({car:id,tint:t.tint|0},t.up)}}
 function selectCar(id){if(id===P.car)return;P.cu[P.car]={up:P.up,col:P.col,tint:P.tint|0,liv:P.liv|0,raw:P.raw|0};P.car=id;const t=P.cu[id]||{up:{},col:CARS[id].col,raw:GLB[id]?1:0};
  P.up=Object.assign({tire:0,susp:0,eng:0},t.up);P.col=P.own.includes(t.col|0)?t.col|0:0;P.tint=P.ownT.includes(t.tint|0)?t.tint|0:0;P.liv=(id>=9&&P.ownL.includes(t.liv|0))?t.liv|0:0;P.raw=t.raw|0;save()}
-function drawGarage(){const c=CARS[pcar];$('gst').textContent=P.stars;$('gsp').textContent=topKmh()+' км/ч';$('gn').innerHTML='<b>'+c.n+'</b><br><small>'+c.d+'</small>'+(GLB[pcar]?'<br><small style="font-size:9px;opacity:.75">3D: «'+GLB[pcar].title.replace('|  ','| ')+'» by '+GLB[pcar].by+', CC BY 4.0</small>':'');
+function drawGarage(){const c=CARS[pcar];$('gst').textContent=P.stars;$('gsp').textContent=topKmh()+' км/ч';$('gn').innerHTML='<b>'+c.n+'</b><br><small>'+c.d+'</small>';
  let h='';
  if(gmode==='tune'){h='<button class="b g" data-a="reset">↺ Сбросить вид (заводской цвет)</button><div class="gb2"><div class="lb">🎨 ЦВЕТ</div><div class="sw">'+COLS.map(([c,pr],i)=>`<button class="swb${P.col===i?' sel':''}" data-a="col" data-i="${i}" style="background:${c}">${P.own.includes(i)?'':pr}</button>`).join('')+'</div></div>';
   h+='<div class="gb2"><div class="lb">🪟 ТОНИРОВКА / ОКНА</div><div class="sw">'+TINTS.map((t,i)=>`<button class="swb${P.tint===i?' sel':''}" data-a="tint" data-i="${i}" style="background:#${t[1].toString(16).padStart(6,'0')}">${P.ownT.includes(i)?'':t[3]}</button>`).join('')+'</div><small>'+TINTS[P.tint][0]+'</small></div>';
   h+='<div class="gb2"><div class="lb">✨ ЭКСКЛЮЗИВ ОКРАСЫ</div>'+(P.car>=9?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+LIVS.map((L,i)=>`<button class="b g t${P.liv===i?' sel':''}" data-a="liv" data-i="${i}">${i?L.n:'Без эксклюзива'}<br><small>${P.ownL.includes(i)?'✔ куплено':L.p+' ⭐'}</small></button>`).join('')+'</div>':'<small>Эксклюзивные окрасы пока доступны только для ВК-SKELETON, ВК-LEMANS и ВК-NOIR</small>')+'</div>';
   for(const k of['eng','tire','susp']){const [n,,pr]=UPG[k],l=P.up[k];h+=`<div class="gb2"><div class="lb" style="margin:0">${IC[k]} ${n.split(' / ')[0].toUpperCase()}</div><div class="pp">${'●'.repeat(l)+'○'.repeat(pr.length-l)}</div><small>${DS[k]}</small>${l<pr.length?`<button class="b t" data-a="${k}">${pr[l]} ⭐</button>`:'<b>MAX</b>'}</div>`}}
  else if(gmode==='items')h=[['boost','⚡ Ускорение','Буст: разгон ×2.2 и +22% к максимальной скорости на 3 секунды. До 2 за заезд, перезарядка 6 с.',60,250],['trap','🍌 Банановая кожура','Ловушка на трассе: попавший на неё теряет сцепление на 1,2 с. До 3 за заезд.',40,170]].map(([k,n,d,p1,p5])=>`<div class="gb2"><b>${n}</b><small>${d}</small><div class="pp">В запасе: ${P.items[k]|0}</div><div class="r"><button class="b t" data-a="it" data-k="${k}" data-q="1">+1 · ${p1}⭐</button><button class="b n t" data-a="it" data-k="${k}" data-q="5">+5 · ${p5}⭐</button></div></div>`).join('');
- else if(gmode==='cars')h=ORD.map(i=>{const cr=CARS[i],own=P.cars.includes(i);return `<div class="gb2${pcar===i?' sel':''}" data-pv="${i}"><b>${cr.n}</b><small>${cr.d}</small>${GLB[i]?`<small style="font-size:9px;opacity:.7">3D: ${GLB[i].by}, CC BY 4.0 (Профиль → Кредиты)</small>`:''}<small>🏁 ${cr.kmh} км/ч · разгон ×${cr.acc} · сцепление ×${cr.grip}</small>${P.car===i?'<b class="pp">✔ АКТИВНА</b>':own?`<button class="b t" data-a="use" data-i="${i}">ВЫБРАТЬ</button>`:`<button class="b n t" data-a="buy" data-i="${i}">${cr.p} ⭐</button>`}</div>`}).join('');
+ else if(gmode==='cars')h=ORD.map(i=>{const cr=CARS[i],own=P.cars.includes(i);return `<div class="gb2${pcar===i?' sel':''}" data-pv="${i}"><b>${cr.n}</b><small>${cr.d}</small><small>🏁 ${cr.kmh} км/ч · разгон ×${cr.acc} · сцепление ×${cr.grip}</small>${P.car===i?'<b class="pp">✔ АКТИВНА</b>':own?`<button class="b t" data-a="use" data-i="${i}">ВЫБРАТЬ</button>`:`<button class="b n t" data-a="buy" data-i="${i}">${cr.p} ⭐</button>`}</div>`}).join('');
  $('gl').innerHTML=h}
 $('gl').onclick=e=>{const b=e.target.closest('button[data-a]');
  if(!b){const c=e.target.closest('[data-pv]');if(c){pcar=+c.dataset.pv;drawGarage();refresh3()}return}
@@ -470,7 +472,7 @@ $('gl').onclick=e=>{const b=e.target.closest('button[data-a]');
 $('gtune').onclick=()=>{gmode='tune';pcar=P.car;gApply()};$('gcars').onclick=()=>{gmode='cars';gApply()};$('gitems').onclick=()=>{gmode='items';pcar=P.car;gApply()};
 $('gb').onclick=()=>{if(gmode==='show')show('menu');else{gmode='show';pcar=P.car;gApply()}};
 function gApply(){const g=$('garage');['show','tune','cars','items'].forEach(x=>g.classList.toggle('gm-'+x,x===gmode));g.classList.toggle('u3',use3&&!!R3);gResize();gResize3();drawGarage();refresh3()}
-function garageOn(){gmode='show';pcar=P.car|0;gApply();if(!graf)graf=requestAnimationFrame(gFrame);
+function garageOn(){gmode='show';pcar=P.car|0;gIdle=0;gVel=.5;gEl=.2;gApply();if(!graf)graf=requestAnimationFrame(gFrame);
  if(!thTried){thTried=true;loadThree(ok=>{if(ok&&init3())use3=true;else toast('3D недоступно: включён 2D-режим');if(scr==='garage')gApply()})}}
 function garageOff(){if(graf){cancelAnimationFrame(graf);graf=0}if(CARG&&POD){POD.remove(CARG);disp3(CARG);CARG=null;cur3=''}}   // стоп цикла рендера и очистка модели
 // --- Three.js: загрузка с запасным 2D-режимом ---
@@ -479,27 +481,44 @@ function loadThree(cb){if(window.THREE){TH=window.THREE;thS=2;return cb(true)}if
  try{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   sc.onload=()=>{TH=window.THREE;thS=TH?2:-1;done_(!!TH)};sc.onerror=()=>{thS=-1;done_(false)};document.head.appendChild(sc);
   setTimeout(()=>{if(thS===1){thS=-1;done_(false)}},7000)}catch(e){thS=-1;done_(false)}}
+let gRot=0,gVel=.5,gEl=.2,gIdle=0,gDrag=0,gLX=0,gLY=0,gR=7.4,SHD=null,fitSig='';
 function init3(){try{const cvs=$('g3');R3=new TH.WebGLRenderer({canvas:cvs,antialias:true,alpha:true});R3.setPixelRatio(Math.min(devicePixelRatio||1,2));R3.setClearColor(0x000000,0);
  R3.toneMapping=TH.NoToneMapping;R3.outputEncoding=TH.sRGBEncoding;
  cvs.addEventListener('webglcontextlost',ev=>{ev.preventDefault();use3=false;$('garage').classList.remove('u3')});
  SC3=new TH.Scene();CAM3=new TH.PerspectiveCamera(38,1,.1,100);
- try{const e=document.createElement('canvas');e.width=512;e.height=256;const x=e.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);   // студийное окружение для отражений: софтбоксы и горизонт
-  gr.addColorStop(0,'#cfd6e4');gr.addColorStop(.5,'#8d97aa');gr.addColorStop(.52,'#3b4452');gr.addColorStop(1,'#1b2029');x.fillStyle=gr;x.fillRect(0,0,512,256);
-  x.fillStyle='#ffffff';[[40,30,120,40],[200,20,140,34],[380,30,110,40]].forEach(b=>x.fillRect(b[0],b[1],b[2],b[3]));x.fillStyle='#1a1c21';x.fillRect(0,126,512,6);
+ try{const e=document.createElement('canvas');e.width=512;e.height=256;const x=e.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);               // окружение для отражений: фиолетовый свод и цветные софтбоксы
+  gr.addColorStop(0,'#9a86ff');gr.addColorStop(.5,'#4a3aa8');gr.addColorStop(.52,'#1c1244');gr.addColorStop(1,'#080522');x.fillStyle=gr;x.fillRect(0,0,512,256);
+  [[40,30,120,40,'#ffffff'],[200,20,140,34,'#7fe8ff'],[380,30,110,40,'#ff7ae8']].forEach(b=>{x.fillStyle=b[4];x.fillRect(b[0],b[1],b[2],b[3])});x.fillStyle='#07041a';x.fillRect(0,126,512,6);
   const tx=new TH.CanvasTexture(e);tx.mapping=TH.EquirectangularReflectionMapping;const pg=new TH.PMREMGenerator(R3);SC3.environment=pg.fromEquirectangular(tx).texture;pg.dispose();tx.dispose()}catch(er){console.error(er)}
- SC3.add(new TH.HemisphereLight(0xdfe7f5,0x39424f,.35));SC3.add(new TH.AmbientLight(0xffffff,.12));
- const dl=new TH.DirectionalLight(0xfff1dc,1.25);dl.position.set(5,6,3);SC3.add(dl);const dl2=new TH.DirectionalLight(0xbcd0ff,.8);dl2.position.set(-5,3,-5);SC3.add(dl2);
- PL=new TH.PointLight(0xffe7b3,.5,10);PL.position.set(0,.6,0);SC3.add(PL);
- const fl=new TH.Mesh(new TH.CircleGeometry(12,48),new TH.MeshBasicMaterial({color:0x1b2230,transparent:true,opacity:.55}));fl.rotation.x=-Math.PI/2;fl.position.y=-.37;SC3.add(fl);
- POD=new TH.Group();const gm=new TH.MeshStandardMaterial({color:0x23262d,metalness:.6,roughness:.3}),cm=new TH.MeshStandardMaterial({color:0xe8eaee,metalness:1,roughness:.12});
+ SC3.add(new TH.HemisphereLight(0xb9a8ff,0x1a1040,.55));SC3.add(new TH.AmbientLight(0x6a5cff,.1));
+ const dl=new TH.DirectionalLight(0xfff1ff,1.3);dl.position.set(5,6,3);SC3.add(dl);const dl2=new TH.DirectionalLight(0x58d6ff,.9);dl2.position.set(-5,3,-5);SC3.add(dl2);const dl3=new TH.DirectionalLight(0xff3de0,.55);dl3.position.set(4,2,-6);SC3.add(dl3);
+ PL=new TH.PointLight(0x7b3dff,1.1,12);PL.position.set(0,.8,0);SC3.add(PL);
+ const fl=new TH.Mesh(new TH.CircleGeometry(12,48),new TH.MeshBasicMaterial({color:0x0b0620,transparent:true,opacity:.9}));fl.rotation.x=-Math.PI/2;fl.position.y=-.37;SC3.add(fl);
+ POD=new TH.Group();const gm=new TH.MeshStandardMaterial({color:0x1a1236,metalness:.7,roughness:.35}),cm=new TH.MeshStandardMaterial({color:0xe8eaee,metalness:1,roughness:.12});
  const base=new TH.Mesh(new TH.CylinderGeometry(3.1,3.2,.35,64),gm);base.position.y=-.18;POD.add(base);
- const top=new TH.Mesh(new TH.CylinderGeometry(2.95,2.95,.02,64),new TH.MeshStandardMaterial({color:0x14161b,metalness:.4,roughness:.25}));top.position.y=.005;POD.add(top);
+ const top=new TH.Mesh(new TH.CylinderGeometry(2.95,2.95,.02,64),new TH.MeshStandardMaterial({color:0x0d0a1e,metalness:.5,roughness:.22}));top.position.y=.005;POD.add(top);
  const rim=new TH.Mesh(new TH.TorusGeometry(3.1,.03,12,96),cm);rim.rotation.x=Math.PI/2;rim.position.y=-.01;POD.add(rim);
- RING=new TH.Mesh(new TH.TorusGeometry(2.9,.012,8,96),new TH.MeshBasicMaterial({color:0xffe7b3}));RING.rotation.x=Math.PI/2;RING.position.y=.02;POD.add(RING);   // тонкая белая подсветка
- for(let i=0;i<4;i++){const a=i*1.5708,m=new TH.Mesh(new TH.BoxGeometry(.05,.02,.25),new TH.MeshBasicMaterial({color:0xffe7b3}));m.position.set(Math.cos(a)*2.75,.02,Math.sin(a)*2.75);m.rotation.y=-a;POD.add(m)}   // метки показывают вращение
- SC3.add(POD);return true}catch(e){console.error(e);R3=null;return false}}
+ RING=new TH.Mesh(new TH.TorusGeometry(2.9,.02,8,96),new TH.MeshBasicMaterial({color:0x35e0ff}));RING.rotation.x=Math.PI/2;RING.position.y=.02;POD.add(RING);                  // неоновый ободок
+ const r2=new TH.Mesh(new TH.TorusGeometry(3.14,.015,8,96),new TH.MeshBasicMaterial({color:0xff2bd6}));r2.rotation.x=Math.PI/2;r2.position.y=-.2;POD.add(r2);
+ const gw=new TH.Mesh(new TH.TorusGeometry(3.05,.2,8,64),new TH.MeshBasicMaterial({color:0x35e0ff,transparent:true,opacity:.1,blending:TH.AdditiveBlending,depthWrite:false}));gw.rotation.x=Math.PI/2;gw.position.y=.02;POD.add(gw);
+ for(let i=0;i<8;i++){const a=i*.7854,m=new TH.Mesh(new TH.BoxGeometry(.05,.02,.25),new TH.MeshBasicMaterial({color:i%2?0xff2bd6:0x35e0ff}));m.position.set(Math.cos(a)*2.75,.02,Math.sin(a)*2.75);m.rotation.y=-a;POD.add(m)}
+ const sc=document.createElement('canvas');sc.width=sc.height=128;const sx=sc.getContext('2d'),sg=sx.createRadialGradient(64,64,4,64,64,62);sg.addColorStop(0,'rgba(0,0,0,.8)');sg.addColorStop(.55,'rgba(0,0,0,.45)');sg.addColorStop(1,'rgba(0,0,0,0)');sx.fillStyle=sg;sx.fillRect(0,0,128,128);
+ SHD=new TH.Mesh(new TH.CircleGeometry(1,40),new TH.MeshBasicMaterial({map:new TH.CanvasTexture(sc),transparent:true,depthWrite:false}));SHD.rotation.x=-Math.PI/2;SHD.position.y=.015;POD.add(SHD);   // контактная тень
+ SC3.add(POD);
+ cvs.addEventListener('pointerdown',e=>{gDrag=1;gLX=e.clientX;gLY=e.clientY;gVel=0;gIdle=0;try{cvs.setPointerCapture(e.pointerId)}catch(x){}});
+ cvs.addEventListener('pointermove',e=>{if(!gDrag)return;const dx=e.clientX-gLX,dy=e.clientY-gLY;gLX=e.clientX;gLY=e.clientY;gRot+=dx*.008;gVel=gVel*.5+dx*.008*60*.5;gEl=Math.max(.08,Math.min(1.05,gEl+dy*.004));gIdle=0});   // вправо — ближний борт едет вправо; наклон ограничен (камера не уходит под пол)
+ ['pointerup','pointercancel'].forEach(n=>cvs.addEventListener(n,()=>{gDrag=0}));
+ if(window.ResizeObserver)new ResizeObserver(()=>gResize3()).observe(cvs);
+ return true}catch(e){console.error(e);R3=null;return false}}
 function gResize3(){if(!R3)return;const c=$('g3'),w=c.clientWidth,h=c.clientHeight;if(w<2||h<2)return;const ar=w/h;R3.setSize(w,h,false);CAM3.aspect=ar;
- CAM3.fov=Math.max(38,Math.min(80,2*Math.atan(.45/ar)*57.3));CAM3.position.set(0,2.4,ar<1?9:7.4);CAM3.lookAt(0,.8,0);CAM3.updateProjectionMatrix()}
+ CAM3.fov=Math.max(38,Math.min(80,2*Math.atan(.45/ar)*57.3));gR=ar<1?9:7.4;CAM3.updateProjectionMatrix()}
+function fit3(){if(!CARG)return;CARG.scale.setScalar(1);CARG.updateMatrixWorld(true);const b=new TH.Box3().setFromObject(CARG),v=new TH.Vector3();b.getSize(v);const m=Math.max(v.x,v.z);if(m>.1)CARG.scale.setScalar(Math.min(1.3,5.3/m))}   // авто-подгон модели под подиум
+function gUpdate(dt){
+ if(!gDrag){gIdle+=dt;gRot+=gVel*dt;gVel*=Math.exp(-3*dt);if(gIdle>3)gVel+=(.5-gVel)*(1-Math.exp(-.8*dt))}      // инерция с затуханием, затем плавный возврат к автоповороту
+ POD.rotation.y=gRot;
+ if(CARG){const sig=CARG.uuid+'|'+(CARG.userData.glbId==null?-1:CARG.userData.glbId)+'|'+CARG.children.length;if(sig!==fitSig){fitSig=sig;fit3()}
+  if(SHD){const u=CARG.userData,k=CARG.scale.x;SHD.scale.set((u.sw||1.2)*k*1.7,(u.hl||2.5)*k*1.35,1)}}
+ CAM3.position.set(0,.9+Math.sin(gEl)*gR,Math.cos(gEl)*gR);CAM3.lookAt(0,.9,0)}
 function disp3(g){g.userData.gone=1;if(g.userData.glbId!=null){releaseGlb(g.userData.glbId);g.userData.glbId=null}if(g.userData.mats)g.userData.mats.forEach(m=>m.dispose());g.traverse(o=>{if(o.userData&&o.userData.keep)return;if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
 function refresh3(){if(!use3||!R3)return;const v=GV(),key=v.id+'|'+v.col+'|'+v.tint+'|'+v.liv+'|'+v.raw+'|'+v.up.tire+v.up.susp+v.up.eng;if(key===cur3)return;cur3=key;
  if(CARG){POD.remove(CARG);disp3(CARG)}const c=parseInt(COLS[v.col][0].slice(1),16);CARG=build3(v.id,c,v.up,v.tint,v.liv,v.raw);POD.add(CARG)}
@@ -648,7 +667,7 @@ const gc=$('gc'),G2=gc.getContext('2d');
 function gResize(){const d=Math.min(devicePixelRatio||1,2);gc.width=Math.max(2,gc.clientWidth*d|0);gc.height=Math.max(2,gc.clientHeight*d|0)}
 addEventListener('resize',()=>{gResize();gResize3()});
 function gFrame(ts){if(scr!=='garage'){graf=0;return}graf=requestAnimationFrame(gFrame);gt=ts/1000;
- try{if(use3&&R3){const dt=Math.min(.05,(ts-l3)/1000||0);l3=ts;POD.rotation.y+=dt*.6;R3.render(SC3,CAM3)}else drawStage()}
+ try{if(use3&&R3){const dt=Math.min(.05,(ts-l3)/1000||0);l3=ts;gUpdate(dt);R3.render(SC3,CAM3)}else drawStage()}
  catch(e){console.error(e);use3=false;$('garage').classList.remove('u3')}}
 function drawStage(){if(gc.width<4)gResize();X=G2;                    // запасная 2D-сцена, если Three.js недоступен
  try{const W=gc.width,H=gc.height,v=GV(),c=COLS[v.col][0],cx=W*.5,py=H*.6,pw=Math.min(W*.4,H*.3),ph=pw*.24,t=gt;
@@ -876,12 +895,17 @@ function applyLiv(mat,k){const L=LIVS[k];if(!L)return;mat.customProgramCacheKey=
 P.ownL=Array.isArray(P.ownL)?P.ownL.filter(i=>i>=0&&i<5):[0];if(!P.ownL.includes(0))P.ownL.push(0);P.liv=(P.car>=9&&P.ownL.includes(P.liv|0))?P.liv|0:0;P.raw=P.raw==null?(GLB[P.car]?1:0):(P.raw|0);
 // ===== профиль: вкладки, тема, настройки; промокоды; индикатор таб-бара; обложки режимов =====
 const PTH=[['Неон','linear-gradient(135deg,#6d3bff,#2f6bff)'],['Закат','linear-gradient(135deg,#ff7a1a,#e23b3b)'],['Океан','linear-gradient(135deg,#0fb98f,#14607a)'],['Фуксия','linear-gradient(135deg,#ff3da8,#7b3dff)'],['Графит','linear-gradient(135deg,#3a3f5c,#14161d)']];
-P.pth=Math.max(0,Math.min(PTH.length-1,P.pth|0));P.vib=P.vib==null?1:(P.vib?1:0);P.pmDone=Array.isArray(P.pmDone)?P.pmDone.slice(-100):[];
+P.pth=Math.max(0,Math.min(PTH.length-1,P.pth|0));P.vib=P.vib==null?1:(P.vib?1:0);P.land=P.land?1:0;P.pmDone=Array.isArray(P.pmDone)?P.pmDone.slice(-100):[];
 let PM=P.pm&&typeof P.pm==='object'?P.pm:{mine:[],hist:[]},PMC='';PM.mine=Array.isArray(PM.mine)?PM.mine:[];PM.hist=Array.isArray(PM.hist)?PM.hist:[];
 function applyPth(){const b=$('pbanner');if(b)b.style.background=PTH[P.pth][1];
- $('pth').innerHTML=PTH.map(([n,g],i)=>`<button class="swb${P.pth===i?' sel':''}" data-th="${i}" style="background:${g}" title="${n}"></button>`).join('');$('vb').textContent=(P.vib?'📳':'📴')+' ВИБРАЦИЯ: '+(P.vib?'ВКЛ':'ВЫКЛ')}
+ $('pth').innerHTML=PTH.map(([n,g],i)=>`<button class="swb${P.pth===i?' sel':''}" data-th="${i}" style="background:${g}" title="${n}"></button>`).join('');$('vb').textContent=(P.vib?'📳':'📴')+' ВИБРАЦИЯ: '+(P.vib?'ВКЛ':'ВЫКЛ');$('ld').textContent=(P.land?'🔄':'📱')+' ГОРИЗОНТАЛЬНЫЙ РЕЖИМ: '+(P.land?'ВКЛ':'ВЫКЛ')}
 $('pth').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;P.pth=+b.dataset.th;save();applyPth()};
 $('vb').onclick=()=>{P.vib=P.vib?0:1;save();applyPth()};
+function applyLand(user){try{const so=screen.orientation;
+ if(P.land){if(tg&&tg.requestFullscreen)try{tg.requestFullscreen()}catch(e){}
+  if(so&&so.lock)so.lock('landscape').catch(()=>{if(user)toast('Устройство не позволяет заблокировать горизонтальный режим')});else if(user)toast('Горизонтальный режим не поддерживается этим WebView')}
+ else{if(so&&so.unlock)so.unlock();if(tg&&tg.exitFullscreen)try{tg.exitFullscreen()}catch(e){}}}catch(e){}}
+$('ld').onclick=()=>{P.land=P.land?0:1;save();applyPth();applyLand(true)};if(P.land)setTimeout(()=>applyLand(false),600);
 function ptab(n){document.querySelectorAll('#ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.pt===n));document.querySelectorAll('.pt').forEach(e=>e.classList.toggle('on',e.id==='pt-'+n));if(n==='promo'){drawPm();conn(()=>tx({t:'pm_list'}))}}
 document.querySelectorAll('#ptabs button').forEach(b=>b.onclick=()=>ptab(b.dataset.pt));
 const pmLeft=ms=>{if(ms<=0)return'0';const m=Math.floor(ms/60000),h=Math.floor(m/60),d=Math.floor(h/24);return d?d+' д '+(h%24)+' ч':h?h+' ч '+(m%60)+' мин':m+' мин'};
